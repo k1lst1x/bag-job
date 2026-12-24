@@ -178,9 +178,10 @@ func _check_player_driver_hit(actor: CharacterBody3D, car: StreetCar) -> void:
 	shooter.add_child(weapon)
 	weapon.activate(shooter)
 	var health_before: float = actor._health
-	actor._health = 200.0
+	# A head hit costs 200 HP. Leave some health so the later checks have a living player.
+	actor._health = 300.0
 	_shoot_driver(weapon, car, actor)
-	_check(actor._health < 200.0 and not actor._is_dead, "A shot into the occupied cabin damages the seated player")
+	_check(actor._health < 300.0 and not actor._is_dead, "A shot into the occupied cabin damages the seated player")
 	actor._health = health_before
 	shooter.queue_free()
 
