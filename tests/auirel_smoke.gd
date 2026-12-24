@@ -429,9 +429,11 @@ func _check_jewelry(level: Node3D, player: CharacterBody3D) -> void:
 			"A tray can only be collected once")
 		if bags.get_child_count() == 1 and bags.get_child(0) is JewelryDuffel:
 			await _check_duffel(player, bags.get_child(0) as JewelryDuffel)
+			var bag := bags.get_child(0) as JewelryDuffel
+			bag.global_transform = Transform3D(Basis.IDENTITY, player.global_position + Vector3(-0.9, 0.2, 0.0))
 			_interact(player, ring_pickups[1], ring_pickups[1].global_position)
-			_check(ring_pickups[1].taken and bags.get_child_count() == 2 and level.get("rings") == 24,
-				"The second tray spawns its own bag")
+			_check(ring_pickups[1].taken and bags.get_child_count() == 1 and bag.ring_count == 24 and level.get("rings") == 24,
+				"The second tray goes into the bag already lying nearby")
 
 	player.position = necklaces.global_position + Vector3(0, 0.025, 1.16)
 	var resting_transform := necklaces.global_transform
@@ -923,10 +925,10 @@ func _check_front_handle_mounts(leaf: AuirelFrontDoorLeaf, player: CharacterBody
 
 func _check_armed_duffel(level: Node3D, player: CharacterBody3D, pistol: PistolWeapon) -> void:
 	var bags := level.get_node("JewelryBags")
-	if bags.get_child_count() < 2:
+	if bags.get_child_count() < 1:
 		_check(false, "A duffel is available for the armed pickup check")
 		return
-	var bag := bags.get_child(1) as JewelryDuffel
+	var bag := bags.get_child(0) as JewelryDuffel
 	var carrier := player.get_node("Camera3D/LootCarrier") as LootCarrier
 	var mount := player.get_node("Camera3D/PistolMount") as PistolAim
 	player.global_position = Vector3(bag.global_position.x, 0.184, bag.global_position.z + 0.75)

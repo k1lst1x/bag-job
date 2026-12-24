@@ -3,8 +3,15 @@ extends CarryableLoot
 
 const RELEASE_DISTANCE := 0.85
 const RELEASE_MARGIN := 0.025
+## Two full bags hold every ring in Auirel, so one car takes the whole haul.
+const CAPACITY := 204
+const LEAN_HEIGHT := 0.74
 
-var ring_count: int
+var ring_count: int:
+	set(value):
+		ring_count = value
+		if is_node_ready():
+			_show_contents()
 var _worn := false
 var _cargo_mount: Node3D
 var _ground_layer: int
@@ -12,13 +19,29 @@ var _ground_mask: int
 
 
 func _ready() -> void:
-	if ring_count > 0:
-		display_name = "Jewelry Bag (%d rings)" % ring_count
+	_show_contents()
 	_ground_layer = collision_layer
 	_ground_mask = collision_mask
 	process_physics_priority = 10
 	super._ready()
 	_sweep_radius = _collision.shape.get_debug_mesh().get_aabb().size.length() * 0.5
+
+
+func can_fit(rings: int) -> bool:
+	return ring_count + rings <= CAPACITY
+
+
+## On the floor, free to be filled: neither worn nor stowed in a car.
+func is_loose() -> bool:
+	return not _worn and not is_instance_valid(_cargo_mount) and not is_instance_valid(_holder)
+
+
+func _show_contents() -> void:
+	if ring_count <= 0:
+		return
+	display_name = "Jewelry Bag (%d rings)" % ring_count
+	# A few rings leave the bag slack; the hull keeps its full authored size.
+	($Visual as Node3D).scale.y = lerpf(LEAN_HEIGHT, 1.0, minf(float(ring_count) / CAPACITY, 1.0))
 
 
 func try_pick_up(actor: CharacterBody3D, view: Camera3D, _hand_anchor: Node3D) -> bool:

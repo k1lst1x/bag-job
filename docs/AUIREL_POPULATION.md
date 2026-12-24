@@ -146,6 +146,26 @@ Only an `OfflineMultiplayerPeer` creates this population. There is no new client
 authority, multiplayer NPC replication or networked schedule state. Traveling
 away and returning constructs a fresh population with the scene.
 
+## Doors, weapons and small talk
+
+Shut doors in the `auirel_interior_doors` group count as passable. Residents and
+officers open one as they reach it and wait outside the swing. Its open leaves
+are sampled as obstacles afterwards, so a new door must leave a walkable gap when
+open. `auirel_npc_reaction_smoke.gd` checks every route with all doors open.
+
+A drawn weapon is noticed within 8 m with a clear view. Staff raise their hands
+until it is gone, pedestrians flee, and guards give a warning. Lines live in
+`auirel_dialogue.gd`, grouped by role; add new ones there.
+
+## Distant street life
+
+`auirel_street_life.gd` moves cars and pedestrians along closed loops outside the
+playable block with MultiMeshes. They have no collision, so shots pass through.
+Their light meshes come from the existing character and car models. After
+changing a source model, rebuild them with `scripts/tools/bake_street_life.gd`
+(needs a window, not `--headless`). Slow and fast walkers keep to the sides of
+the path so others can pass; the two narrow loops only use walkers of one pace.
+
 ## Police patrols
 
 The patrol sedan carries Becker, Reyes, and Hale. The SUV carries Doyle,

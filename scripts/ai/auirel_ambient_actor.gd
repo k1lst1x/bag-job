@@ -44,6 +44,8 @@ var _seat: Node
 var _pending_seated: bool = false
 var _speech_mouth: Node
 var _incident_index: int = 0
+var _lines_said: int = 0
+var _weapon_warning: float = 0.0
 
 
 func _ready() -> void:
@@ -215,6 +217,7 @@ func _physics_process(delta: float) -> void:
 		_standing_body.set_deferred("collision_mask", 0)
 		_play(_travel_clip if _moving else current_action)
 	_event_cooldown = maxf(0, _event_cooldown - delta)
+	_weapon_warning = maxf(0, _weapon_warning - delta)
 	_speech_time = maxf(0, _speech_time - delta)
 	_speech.visible = _speech_time > 0.0
 	if not is_on_floor():
@@ -322,6 +325,8 @@ func _walk(delta: float) -> void:
 		direction = (_path[_path_index] - global_position).normalized()
 	var speed := _travel_speed()
 	speed *= clampf(global_position.distance_to(destination) * 2.0, 0.25, 1.0)
+	if not navigation.clear_doorway(self, _path, _path_index):
+		speed = 0.0
 	velocity.x = move_toward(velocity.x, direction.x * speed, delta * 4)
 	velocity.z = move_toward(velocity.z, direction.z * speed, delta * 4)
 	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), minf(delta * 6, 1.0))
@@ -361,7 +366,7 @@ func can_see_through_smoke(target: Node3D) -> bool:
 
 
 func greet_player(player: CharacterBody3D) -> bool:
-	if persona.is_knocked_out() or _event_cooldown > 0 or mode in [&"dead", &"flee", &"meet", &"talk", &"wait_social"] or not can_see_through_smoke(player):
+	if persona.is_knocked_out() or _event_cooldown > 0 or mode in [&"dead", &"flee", &"meet", &"talk", &"wait_social", &"held_up"] or not can_see_through_smoke(player):
 		return false
 	greeted_count += 1
 	_event_cooldown = 20.0
@@ -379,7 +384,7 @@ func greet_player(player: CharacterBody3D) -> bool:
 
 
 func begin_social(other: AuirelAmbientActor, point: Vector3) -> bool:
-	if persona.is_knocked_out() or mode in [&"dead", &"flee", &"greet", &"meet", &"talk", &"wait_social"]:
+	if persona.is_knocked_out() or mode in [&"dead", &"flee", &"greet", &"meet", &"talk", &"wait_social", &"held_up"]:
 		return false
 	partner = other
 	_focus = other
@@ -469,6 +474,37 @@ func report_gunfire_on_radio(origin: Vector3) -> void:
 	say("Dispatch, shots reported %s the jewelry store. Send a unit." % ("inside" if indoors else "outside"))
 
 
+func _say_next(table: Dictionary, stranger: Array, seconds: float = 3.5) -> void:
+	var line := AuirelDialogue.line(table, role, stranger, _lines_said)
+	_lines_said += 1
+	if not line.is_empty():
+		say(line, seconds)
+
+
+## A drawn weapon in plain sight, before any shot. Staff freeze while it is out,
+## passers-by get away, and anyone on duty warns the player.
+func notice_weapon(holder: CharacterBody3D) -> void:
+	if mode in [&"dead", &"fear", &"flee", &"hide", &"alarm", &"combat", &"responding", &"returning"] \
+			or role in [&"dealer", &"detective"] or persona.is_knocked_out() or persona.is_flash_blind():
+		return
+	if profile.pedestrian:
+		react_to_shot(holder.global_position)
+		if mode == &"fear":
+			_say_next(AuirelDialogue.GUNPOINT, AuirelDialogue.GUNPOINT_STRANGER, 2.4)
+		return
+	if role in [&"salesman", &"assistant"]:
+		if mode != &"held_up":
+			partner = null
+			mode = &"held_up"
+			_moving = false
+			_play(&"HandsUp" if not persona._resolve_animation(&"HandsUp").is_empty() else &"Idle")
+		_focus = holder
+		_remaining = 3.0
+	if _weapon_warning <= 0.0:
+		_weapon_warning = 7.0
+		_say_next(AuirelDialogue.GUNPOINT, [], 2.8)
+
+
 func notice_incident(origin: Vector3) -> void:
 	if profile.incident_actions.is_empty() or mode != &"routine" or persona.is_knocked_out() or persona.is_flash_blind():
 		return
@@ -483,6 +519,7 @@ func notice_incident(origin: Vector3) -> void:
 	_remaining = 7.0
 	_play(profile.incident_actions[_incident_index])
 	_incident_index = (_incident_index + 1) % profile.incident_actions.size()
+	say(AuirelDialogue.WITNESS[(_incident_index + int(role.hash() % 3)) % AuirelDialogue.WITNESS.size()], 2.4)
 
 
 func interact(actor: CharacterBody3D) -> bool:
@@ -494,7 +531,7 @@ func interact(actor: CharacterBody3D) -> bool:
 		_moving = false
 		_remaining = 12.0
 		return true
-	if not multiplayer.is_server() or mode in [&"dead", &"flee", &"hide"] or persona.is_knocked_out() or _event_cooldown > 0 or not can_see_through_smoke(actor):
+	if not multiplayer.is_server() or mode in [&"dead", &"flee", &"hide", &"held_up"] or persona.is_knocked_out() or _event_cooldown > 0 or not can_see_through_smoke(actor):
 		return false
 	if _seat != null and _seat.seated and role != &"boss":
 		return false
@@ -506,24 +543,20 @@ func interact(actor: CharacterBody3D) -> bool:
 	match role:
 		&"salesman":
 			_play(&"ShowRing")
-			say("Take a look at this one.")
 		&"assistant":
 			_play(&"Welcome")
-			say("Hello! Let me know if I can help.")
 		&"boss":
 			_play(&"FingerWag")
-			say("My staff will look after you.")
-		&"bouncer", &"bouncer2":
+		&"bouncer", &"bouncer2", &"officer":
 			_play(&"Idle")
-			say("Welcome. Take your time inside.")
 		&"security":
 			_play(&"IdleRadio")
-			say("Everything in order?")
-		&"officer":
-			_play(&"Idle")
-			say("Good afternoon.")
 		_:
 			_play(profile.greeting)
+	if actor.get("robber_mask_on") == true:
+		_say_next(AuirelDialogue.MASKED, AuirelDialogue.MASKED_STRANGER)
+	else:
+		_say_next(AuirelDialogue.GREETINGS, [])
 	return true
 
 

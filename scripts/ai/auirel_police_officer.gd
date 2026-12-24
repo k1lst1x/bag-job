@@ -248,7 +248,10 @@ func _physics_process(delta: float) -> void:
 	var was_moving := moving()
 	while moving() and Vector2(_route[_step].x - global_position.x, _route[_step].z - global_position.z).length_squared() < 0.0324:
 		_step += 1
-	if moving():
+	var at_door := moving() and not navigation.clear_doorway(self, _route, _step)
+	if at_door:
+		_face = _route[_step] - global_position
+	elif moving():
 		var direction := _route[_step] - global_position
 		direction.y = 0.0
 		_face = direction
@@ -261,10 +264,10 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	var before := global_position
 	move_and_slide()
-	if moving() and global_position.distance_squared_to(before) < 0.000009:
+	if moving() and not at_door and global_position.distance_squared_to(before) < 0.000009:
 		_blocked_time += delta
 		if _blocked_time > 0.45:
-			if _step_over_threshold():
+			if _step_over_threshold() or _lift_off_floor():
 				_blocked_time = 0.0
 			else:
 				_reroute_around_collision()
@@ -290,6 +293,22 @@ func _step_over_threshold() -> bool:
 		return false
 	global_position = over_step.origin + _step_landing.get_travel()
 	apply_floor_snap()
+	return true
+
+
+## The capsule can catch on a seam between two flat floor pieces with nothing in
+## front of it. A new route starts from the same spot, so raise it a little.
+func _lift_off_floor() -> bool:
+	if get_slide_collision_count() == 0:
+		return false
+	for index: int in get_slide_collision_count():
+		if get_slide_collision(index).get_normal().y < 0.7:
+			return false
+	var lift := Vector3.UP * 0.03
+	var advance := _face.slide(Vector3.UP).normalized() * 0.06
+	if test_move(global_transform, lift) or test_move(global_transform.translated(lift), advance):
+		return false
+	global_position += lift + advance
 	return true
 
 

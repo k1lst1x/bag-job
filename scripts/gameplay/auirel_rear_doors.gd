@@ -3,6 +3,7 @@ extends Node3D
 
 const SWING_DURATION: float = 0.65
 const INTERACTION_REACH: float = 3.5
+const INTERIOR_GROUP := &"auirel_interior_doors"
 
 @export var starts_open: bool = true
 @export_range(65.0, 100.0, 1.0) var open_angle_degrees: float = 95.0
@@ -50,6 +51,13 @@ func request_toggle(actor: CharacterBody3D) -> bool:
 		return false
 	target_open = not target_open
 	return true
+
+
+func leaf_rids() -> Array[RID]:
+	var rids: Array[RID] = [_left.get_rid()]
+	if _right != null:
+		rids.append(_right.get_rid())
+	return rids
 
 
 func get_prompt() -> String:

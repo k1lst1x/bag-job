@@ -98,7 +98,9 @@ for local setup.
 ## Auirel & Environments
 
 - `asset_lab_smoke.gd`
+- `auirel_getaway_smoke.gd`
 - `auirel_glass_shot_smoke.gd`
+- `auirel_npc_reaction_smoke.gd`
 - `auirel_police_smoke.gd`
 - `auirel_population_smoke.gd`
 - `auirel_ragdoll_smoke.gd`
@@ -106,6 +108,7 @@ for local setup.
 - `auirel_restart_smoke.gd`
 - `auirel_smoke.gd`
 - `auirel_street_citizens_smoke.gd`
+- `auirel_street_life_smoke.gd`
 - `auirel_vehicle_damage_smoke.gd`
 - `auirel_vehicle_smoke.gd`
 - `auirel_weapon_travel_smoke.gd`

@@ -177,7 +177,7 @@ travel_action = &"Walk"
 seconds = 0.0
 
 [node name="WestNorthPatrol" type="Marker3D" parent="Schedules/Officer"]
-position = Vector3(-34, 0.144, -24)
+position = Vector3(-43.4, 0.144, -24)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -185,7 +185,7 @@ travel_action = &"Walk"
 seconds = 5.0
 
 [node name="WestSouthPatrol" type="Marker3D" parent="Schedules/Officer"]
-position = Vector3(-34, 0.144, 21)
+position = Vector3(-43.4, 0.144, 21)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -233,7 +233,7 @@ travel_action = &"Walk"
 seconds = 0.0
 
 [node name="EastSouthPatrol" type="Marker3D" parent="Schedules/Officer"]
-position = Vector3(29, 0.144, 22)
+position = Vector3(33.2, 0.144, 22)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -241,7 +241,7 @@ travel_action = &"Walk"
 seconds = 4.0
 
 [node name="EastNorthPatrol" type="Marker3D" parent="Schedules/Officer"]
-position = Vector3(29, 0.144, -24)
+position = Vector3(32.3, 0.144, -23.2)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -397,7 +397,7 @@ travel_action = &"Walk"
 seconds = 8.0
 
 [node name="PresentBox" type="Marker3D" parent="Schedules/SalesAssistant"]
-position = Vector3(-4.85, 0.16, -6.5)
+position = Vector3(-4.85, 0.16, -8.6)
 rotation = Vector3(0, 1.5707963267948966, 0)
 script = ExtResource("3_stop")
 action = &"PresentRingBox"
@@ -447,7 +447,7 @@ travel_action = &"Walk"
 seconds = 0.0
 
 [node name="WestNorthWalk" type="Marker3D" parent="Schedules/RegularCitizen"]
-position = Vector3(-34, 0.144, -23)
+position = Vector3(-43.4, 0.144, -23)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"PhoneScroll"
@@ -455,7 +455,7 @@ travel_action = &"Walk"
 seconds = 6.0
 
 [node name="WestSouthWalk" type="Marker3D" parent="Schedules/RegularCitizen"]
-position = Vector3(-34, 0.144, 20)
+position = Vector3(-43.4, 0.144, 20)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -503,7 +503,7 @@ travel_action = &"Walk"
 seconds = 0.0
 
 [node name="EastSouthWalk" type="Marker3D" parent="Schedules/RegularCitizen"]
-position = Vector3(29, 0.144, 20)
+position = Vector3(33.2, 0.144, 20)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -511,7 +511,7 @@ travel_action = &"Walk"
 seconds = 3.0
 
 [node name="EastNorthWalk" type="Marker3D" parent="Schedules/RegularCitizen"]
-position = Vector3(29, 0.144, -22)
+position = Vector3(33.2, 0.144, -22)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -577,7 +577,7 @@ travel_action = &"ShopWalk"
 seconds = 0.0
 
 [node name="EastNorthWalk" type="Marker3D" parent="Schedules/RegularCitizen2"]
-position = Vector3(29, 0.144, -21)
+position = Vector3(33.2, 0.144, -21)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Selfie"
@@ -585,7 +585,7 @@ travel_action = &"ShopWalk"
 seconds = 7.0
 
 [node name="EastSouthWalk" type="Marker3D" parent="Schedules/RegularCitizen2"]
-position = Vector3(29, 0.144, 21)
+position = Vector3(33.2, 0.144, 21)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -633,7 +633,7 @@ travel_action = &"Walk"
 seconds = 0.0
 
 [node name="WestSouthWalk" type="Marker3D" parent="Schedules/RegularCitizen2"]
-position = Vector3(-34, 0.144, 20)
+position = Vector3(-43.4, 0.144, 20)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Idle"
@@ -641,7 +641,7 @@ travel_action = &"Walk"
 seconds = 3.0
 
 [node name="WestNorthWalk" type="Marker3D" parent="Schedules/RegularCitizen2"]
-position = Vector3(-34, 0.144, -22)
+position = Vector3(-43.4, 0.144, -22)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"Selfie"
@@ -714,7 +714,7 @@ travel_action = &"Walk"
 seconds = 22.0
 
 [node name="ShadyAlley" type="Marker3D" parent="Schedules/StreetDealer"]
-position = Vector3(22.4, 0.144, -12)
+position = Vector3(17.4, 0.144, -14)
 rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"PhoneCall"
@@ -722,7 +722,7 @@ travel_action = &"Walk"
 seconds = 30.0
 
 [node name="ShadyCorner" type="Marker3D" parent="Schedules/StreetDealer"]
-position = Vector3(22.4, 0.144, -23)
+position = Vector3(17.4, 0.144, -24)
 rotation = Vector3(0, 3.141593, 0)
 script = ExtResource("3_stop")
 action = &"Lookout"

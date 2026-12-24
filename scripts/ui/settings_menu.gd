@@ -594,6 +594,13 @@ func depart_safehouse() -> void:
 	_load_offline_level(AUIREL)
 
 
+## Starts the job again with the same gear and wallet, unlike a round restart.
+func replay_auirel() -> void:
+	if _loading or not _can_restart_auirel(get_tree().current_scene):
+		return
+	_load_offline_level(AUIREL)
+
+
 func open_zombie_mode() -> void:
 	var tree := get_tree()
 	if _loading or tree.current_scene == null or not _can_travel_offline():

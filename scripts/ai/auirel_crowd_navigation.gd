@@ -4,8 +4,10 @@ extends Node
 
 signal ready_for_crowd
 const CELL := 0.4
-const ORIGIN := Vector2(-43.0, -31.6)
-const SIZE := Vector2i(201, 148)
+const ORIGIN := Vector2(-46.2, -31.6)
+const SIZE := Vector2i(209, 148)
+const DOOR_REACH := 2.9
+const DOOR_SWING := 2.1
 var grid := AStarGrid2D.new()
 var public_grid := AStarGrid2D.new()
 var ready_to_walk: bool = false
@@ -14,12 +16,16 @@ var _query := PhysicsShapeQueryParameters3D.new()
 var _ground := PhysicsRayQueryParameters3D.new()
 var _heights: Dictionary = {}
 var _moving_vehicles: Array[RID] = []
+var _doors: Array[AuirelRearDoors] = []
+var _opening: Array[AuirelRearDoors] = []
 
 
 func build(player: CharacterBody3D) -> void:
 	ignored = [player.get_rid()]
 	for car: StreetCar in get_tree().get_nodes_in_group(StreetCar.VEHICLE_GROUP):
 		_moving_vehicles.append(car.get_rid())
+	for door: Node in get_tree().get_nodes_in_group(AuirelRearDoors.INTERIOR_GROUP):
+		_doors.append(door as AuirelRearDoors)
 	for walking_grid: AStarGrid2D in [grid, public_grid]:
 		walking_grid.region = Rect2i(Vector2i.ZERO, SIZE)
 		walking_grid.cell_size = Vector2.ONE * CELL
@@ -53,7 +59,11 @@ func _sample(cell: Vector2i) -> void:
 	_ground.from = Vector3(point.x, 0.65, point.y)
 	_ground.to = Vector3(point.x, -0.4, point.y)
 	# Route surfaces stay stable as cars pass. Live shortcut sweeps still see cars.
+	# A shut interior door is a way through as well: people open it when they arrive.
 	var exclusions := ignored + _moving_vehicles
+	for door: AuirelRearDoors in _doors:
+		if not door.target_open:
+			exclusions.append_array(door.leaf_rids())
 	_ground.exclude = exclusions
 	var ground := space.intersect_ray(_ground)
 	var height := (ground.position as Vector3).y if not ground.is_empty() else -10.0
@@ -70,10 +80,10 @@ func _sample(cell: Vector2i) -> void:
 func is_public(point: Vector3) -> bool:
 	# Main street, south pavement, front entry plaza, and both outer streets.
 	# Excludes the rear courtyard, shop interior and both narrow side alleys.
-	return (Rect2(-41.4, -4.16, 78.0, 16.76).has_point(Vector2(point.x, point.z))
+	return (Rect2(-45.4, -4.16, 82.0, 16.76).has_point(Vector2(point.x, point.z))
 		or Rect2(8.8, 12.0, 5.8, 3.2).has_point(Vector2(point.x, point.z))
 		or Rect2(-8.0, -6.9, 13.0, 3.3).has_point(Vector2(point.x, point.z))
-		or Rect2(-41.4, -30.4, 12.8, 57.0).has_point(Vector2(point.x, point.z))
+		or Rect2(-45.4, -30.4, 16.8, 57.0).has_point(Vector2(point.x, point.z))
 		or Rect2(24.6, -30.4, 12.0, 57.0).has_point(Vector2(point.x, point.z)))
 
 
@@ -157,6 +167,32 @@ func path(from: Vector3, to: Vector3, public_only: bool = false, occupied := Pac
 	for cell: Vector2i in temporary:
 		walking_grid.set_point_solid(cell, false)
 	return points
+
+
+## Opens a shut interior door on the next stretch of a route. Returns false while
+## the walker should wait clear of the leaves as they swing.
+func clear_doorway(walker: CharacterBody3D, route: PackedVector3Array, step: int) -> bool:
+	for door: AuirelRearDoors in _opening.duplicate():
+		if door.open_fraction > 0.97:
+			_opening.erase(door)
+			refresh_near(door.global_position)
+	for door: AuirelRearDoors in _doors:
+		if door.open_fraction > 0.97:
+			continue
+		var distance := _flat_distance(door.global_position, walker.global_position)
+		if distance > DOOR_REACH:
+			continue
+		for index: int in range(step, mini(step + 9, route.size())):
+			if _flat_distance(route[index], door.global_position) > 0.75:
+				continue
+			if not door.target_open and door.request_toggle(walker):
+				_opening.append(door)
+			return distance > DOOR_SWING
+	return true
+
+
+static func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func refresh_near(point: Vector3) -> void:

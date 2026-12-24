@@ -25,6 +25,9 @@
 [ext_resource type="Script" path="res://scripts/ai/auirel_police_dispatch.gd" id="18_police"]
 [ext_resource type="PackedScene" path="res://scenes/levels/auirel_outer_blocks.tscn" id="19_outer_blocks"]
 [ext_resource type="PackedScene" path="res://scenes/levels/auirel_player_boundaries.tscn" id="20_player_boundaries"]
+[ext_resource type="Script" path="res://scripts/gameplay/auirel_getaway.gd" id="21_getaway"]
+[ext_resource type="Script" path="res://scripts/ui/heist_results.gd" id="22_results"]
+[ext_resource type="Script" path="res://scripts/presentation/auirel_street_life.gd" id="23_street_life"]
 
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
@@ -110,41 +113,41 @@ position = Vector3(-3.8, 0.1608, -7.002)
 
 [node name="InteriorDoors" type="Node3D" parent="."]
 
-[node name="StaffCorridor" parent="InteriorDoors" instance=ExtResource("13_staff_doors")]
+[node name="StaffCorridor" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("13_staff_doors")]
 position = Vector3(6.3, 0.1608, -20.2)
 starts_open = false
 open_angle_degrees = 90.0
 
-[node name="Office" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="Office" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(4.15, 0.1608, -23.8)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="ManagerOffice" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="ManagerOffice" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(-5.55, 0.1608, -24.1)
-rotation = Vector3(0, 1.570796, 0)
+rotation = Vector3(0, -1.570796, 0)
 
-[node name="Security" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="Security" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(8.45, 0.1608, -24.9)
 rotation = Vector3(0, -1.570796, 0)
 panel_size = Vector2(1.64, 2.45)
 
-[node name="Restrooms" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="Restrooms" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(8.45, 0.1608, -12.78)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="RestroomStall1" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="RestroomStall1" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(12.66, 0.1608, -15.94)
 rotation = Vector3(0, -1.570796, 0)
 panel_size = Vector2(0.92, 1.84)
 floor_gap = 0.24
 
-[node name="RestroomStall2" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="RestroomStall2" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(12.66, 0.1608, -17.75)
 rotation = Vector3(0, -1.570796, 0)
 panel_size = Vector2(0.92, 1.84)
 floor_gap = 0.24
 
-[node name="RestroomStall3" parent="InteriorDoors" instance=ExtResource("12_room_door")]
+[node name="RestroomStall3" parent="InteriorDoors" groups=["auirel_interior_doors"] instance=ExtResource("12_room_door")]
 position = Vector3(12.66, 0.1608, -19.52)
 rotation = Vector3(0, -1.570796, 0)
 panel_size = Vector2(0.92, 1.84)
@@ -213,21 +216,25 @@ environment = SubResource("Environment")
 rotation_degrees = Vector3(-53, -26, 0)
 light_color = Color(1, 0.87, 0.72, 1)
 light_energy = 1.48
-light_angular_distance = 2.2
+light_angular_distance = 0.8
 shadow_enabled = true
 directional_shadow_max_distance = 126
 
 [node name="InteriorLights" type="Node3D" parent="."]
 
-[node name="PendantWestEntry" type="OmniLight3D" parent="InteriorLights"]
+[node name="PendantWestEntry" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-12.37, 3.792, -10.98)
 light_color = Color(1, 0.84, 0.65, 1)
 light_energy = 1.95
 omni_range = 8
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="PendantCenterEntry" type="SpotLight3D" parent="InteriorLights"]
+[node name="PendantCenterEntry" type="SpotLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-3.7, 3.71, -10.98)
 rotation_degrees = Vector3(-90, 0, 0)
 light_color = Color(1, 0.9, 0.77, 1)
@@ -238,24 +245,36 @@ spot_range = 9.0
 spot_attenuation = 1.05
 spot_angle = 72.0
 spot_angle_attenuation = 0.55
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="PendantEastEntry" type="OmniLight3D" parent="InteriorLights"]
+[node name="PendantEastEntry" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(4.97, 3.792, -10.98)
 light_color = Color(1, 0.84, 0.65, 1)
 light_energy = 1.95
 omni_range = 8
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="PendantWestRear" type="OmniLight3D" parent="InteriorLights"]
+[node name="PendantWestRear" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-12.37, 3.792, -16.704)
 light_color = Color(1, 0.84, 0.65, 1)
 light_energy = 1.8
 omni_range = 8
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="PendantCenterRear" type="SpotLight3D" parent="InteriorLights"]
+[node name="PendantCenterRear" type="SpotLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-3.7, 3.71, -16.704)
 rotation_degrees = Vector3(-90, 0, 0)
 light_color = Color(1, 0.9, 0.77, 1)
@@ -266,14 +285,22 @@ spot_range = 9.0
 spot_attenuation = 1.05
 spot_angle = 72.0
 spot_angle_attenuation = 0.55
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="PendantEastRear" type="OmniLight3D" parent="InteriorLights"]
+[node name="PendantEastRear" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(4.97, 3.792, -16.704)
 light_color = Color(1, 0.84, 0.65, 1)
 light_energy = 1.78
 omni_range = 8
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
 [node name="WestWindow" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(-11.919111, 3.3, -8.658)
@@ -289,39 +316,55 @@ light_energy = 0.62
 omni_range = 4.08
 omni_attenuation = 1.15
 
-[node name="OfficeWest" type="OmniLight3D" parent="InteriorLights"]
+[node name="OfficeWest" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-10.8, 4.788, -24.5)
 light_color = Color(1, 0.9, 0.75, 1)
 light_energy = 2.15
 omni_range = 6.36
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="OfficeDesk" type="OmniLight3D" parent="InteriorLights"]
+[node name="OfficeDesk" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-8.05, 4.788, -24.5)
 light_color = Color(1, 0.91, 0.78, 1)
 light_energy = 1.85
 omni_range = 6.12
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="OfficeFile" type="OmniLight3D" parent="InteriorLights"]
+[node name="OfficeFile" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(-0.8, 4.788, -24.5)
 light_color = Color(1, 0.92, 0.8, 1)
 light_energy = 1.65
 omni_range = 5.04
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="ServiceLight" type="OmniLight3D" parent="InteriorLights"]
+[node name="ServiceLight" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(6.3, 4.776, -24.5)
 light_color = Color(0.82, 0.94, 1, 1)
 light_energy = 1.78
 omni_range = 5.88
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="SecurityLight" type="SpotLight3D" parent="InteriorLights"]
+[node name="SecurityLight" type="SpotLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(12.15, 4.688, -24.5)
 rotation_degrees = Vector3(-90, 0, 0)
 light_color = Color(0.85, 0.94, 1, 1)
@@ -330,30 +373,46 @@ spot_range = 7.0
 spot_attenuation = 1.15
 spot_angle = 72.0
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="RestroomLightNorth" type="OmniLight3D" parent="InteriorLights"]
+[node name="RestroomLightNorth" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(12.15, 4.788, -16.8)
 light_color = Color(0.85, 0.94, 1, 1)
 light_energy = 1.9
 omni_range = 7.5
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="RestroomLightSouth" type="OmniLight3D" parent="InteriorLights"]
+[node name="RestroomLightSouth" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(12.15, 4.788, -10.5)
 light_color = Color(0.85, 0.94, 1, 1)
 light_energy = 1.9
 omni_range = 7.5
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
-[node name="RearExitLight" type="OmniLight3D" parent="InteriorLights"]
+[node name="RearExitLight" type="OmniLight3D" parent="InteriorLights" groups=["auirel_lamps"]]
 position = Vector3(6.3, 3.612, -29.05)
 light_color = Color(1, 0.85, 0.67, 1)
 light_energy = 0.95
 omni_range = 5.28
 omni_attenuation = 1.15
 shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 90.0
+distance_fade_shadow = 18.0
+distance_fade_length = 6.0
 
 [node name="ShowroomReflections" type="ReflectionProbe" parent="."]
 position = Vector3(-3.68, 2.52, -13.35)
@@ -370,6 +429,14 @@ offset_left = 24.0
 offset_top = 24.0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("TallyBackground")
+
+[node name="Objective" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 142.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.94, 0.9, 1)
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("TallyBackground")
 
 [node name="Crosshair" type="Label" parent="HUD"]
@@ -389,6 +456,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlayerBoundaries" parent="." instance=ExtResource("20_player_boundaries")]
+
+[node name="StreetLife" type="Node3D" parent="."]
+script = ExtResource("23_street_life")
+
+[node name="Getaway" type="Node3D" parent="."]
+script = ExtResource("21_getaway")
+
+[node name="HeistResults" type="CanvasLayer" parent="." node_paths=PackedStringArray("getaway")]
+script = ExtResource("22_results")
+getaway = NodePath("../Getaway")
 
 [editable path="PistolStand"]
 [editable path="ArmsDealer"]

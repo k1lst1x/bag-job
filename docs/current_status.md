@@ -231,7 +231,7 @@ document assumes is present.
   glass-break sound through the SFX bus when they shatter.
 - Auirel is a separate offline walkthrough reached from the startup menu or
   Test Room's settings menu. It includes closed operable doors, breakable
-  storefront panes, front door glass and jewelry cases, one carryable duffel
+  storefront panes, front door glass and jewelry cases, carryable duffels
   worn on the player's back with simulated straps per collected ring tray, individual necklace pickup,
   and movable shop and office furniture. The supplied First Heist track loops
   through the Music bus while visiting Auirel.
@@ -239,6 +239,17 @@ document assumes is present.
   parked sedan the player can drive. Both avatars have seated steering poses.
   Ten paint colors, four hinged doors, three driving views, lights, and
   spatial car audio are available. See [Auirel driving](AUIREL_DRIVING.md).
+- The Auirel job has an ending. Once loot is taken, a HUD line and a road marker
+  point to the west exit. Leaving on foot or in the car pays $15 per ring and
+  $90 per necklace into pocket cash once, then shows results with replay and
+  return-to-base choices. Loot left in a car away from the exit is not paid.
+- A jewelry duffel holds 204 rings, so the store's 408 rings fit in the car's two
+  rear-seat bags. Further trays go into the worn bag or a loose bag within reach,
+  and a bag looks slimmer when it is not full.
+- Distant streets around Auirel have looping cars and pedestrians. They are
+  visual only: no collision, damage or interaction. Pedestrians run from gunfire.
+- Auirel staff freeze at gunpoint, pedestrians flee from a visible weapon, and
+  guards warn first. Characters have varied greetings and passing small talk.
 - Six uniformed officers travel in a patrol sedan and SUV. Nearby gunfire
   can prompt a security radio call. Both cruisers approach in formation with
   lights and sirens, then their crews continue on foot. Empty police cars
