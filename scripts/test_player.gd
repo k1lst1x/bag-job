@@ -2679,13 +2679,17 @@ func _draw_weapon(weapon: PistolWeapon, saved: PistolWeapon.TravelState = null, 
 		(weapon as HK416Weapon).time_since_sprint = _time_since_sprint
 	_pistol = weapon
 	equipped_weapon_kind = weapon.kind
+	_mark_weapon_selected(weapon)
+	_update_pistol_presentation(0.0)
+
+
+func _mark_weapon_selected(weapon: PistolWeapon) -> void:
 	if weapon.kind in PistolWeapon.PRIMARY_ORDER:
 		preferred_primary_kind = weapon.kind
 		selected_weapon_slot = QuickSlot.RIFLE
 	else:
 		preferred_sidearm_kind = weapon.kind
 		selected_weapon_slot = QuickSlot.SIDEARM
-	_update_pistol_presentation(0.0)
 
 
 func _select_weapon(weapon: PistolWeapon) -> void:
@@ -2695,6 +2699,9 @@ func _select_weapon(weapon: PistolWeapon) -> void:
 		return
 	if is_instance_valid(_pistol) and _pistol.has_animated_stow() and _is_pistol_drawn():
 		_weapon_after_stow = weapon
+		# Point the quick bar at the queued weapon, so its keys can still change
+		# or cancel the switch while the current weapon is lowering.
+		_mark_weapon_selected(weapon)
 		if not _pistol.stowed.is_connected(_finish_weapon_stow):
 			_pistol.stowed.connect(_finish_weapon_stow, CONNECT_ONE_SHOT)
 			_pistol.begin_stow()

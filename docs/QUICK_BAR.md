@@ -22,6 +22,8 @@ Aim at a weapon on the divider rack and press E to take it from its mount.
 Each pickup draws the new weapon and holsters the
 previous one. Switching preserves each magazine and the selected rifle mode. An unfinished
 reload is canceled when the weapon is holstered.
+The bar moves to a picked-up weapon as soon as the current one starts lowering, so pressing
+**1** or **2** during that motion can still change or cancel the switch.
 
 Run `godot --headless --path . --script res://tests/weapon_wall_smoke.gd`
 to check all eight interactions and the rack reset in Test Room.
