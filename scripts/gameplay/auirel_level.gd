@@ -22,6 +22,8 @@ var _shadowed_interior_lights: Array[Light3D] = []
 func _ready() -> void:
 	_world_collision.set_meta(&"bullet_impact_visual_root", $Architecture)
 	ImpactSurface.prepare($Architecture)
+	CitySurfaces.dress($Architecture)
+	CitySurfaces.dress($OuterBlocks)
 	_furniture.jewelry_collection_requested.connect(_collect_jewelry)
 	_update_tally()
 	_world_environment.environment = _world_environment.environment.duplicate()

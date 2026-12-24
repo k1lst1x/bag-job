@@ -236,6 +236,8 @@ document assumes is present.
   worn on the player's back with simulated straps per collected ring tray, individual necklace pickup,
   and movable shop and office furniture. The supplied First Heist track loops
   through the Music bus while visiting Auirel.
+- Auirel's roads, sidewalks, roofs, and facades have painted tiles over the
+  models' flat palette. See [City surfaces](CITY_SURFACES.md).
 - Auirel has an office worker driving a sedan around the district, plus a
   parked sedan the player can drive. Both avatars have seated steering poses.
   Ten paint colors, four hinged doors, three driving views, lights, and

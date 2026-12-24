@@ -2,6 +2,12 @@
 
 Nothing in the shortlist is approved for production merely by appearing here. Downloads are evaluated locally under `.asset-evaluation/`, which is intentionally ignored by Git.
 
+## Original generated assets
+
+- City surface tiles — `asphalt`, `paving`, `brick`, `plaster`, and `grime` PNGs in
+  `assets/levels/jewelry_district/surfaces/`, painted by `build_surfaces.py` in the
+  same folder. No third-party images. See `docs/CITY_SURFACES.md`.
+
 ## User-supplied preview assets
 
 - Necklaces — four files supplied by the user on 2026-11-03 from
