@@ -129,11 +129,12 @@ antenna stays outside the fabric.
   thighs, shins and feet while preserving the imported upper-body, cash and
   face tracks. Imported clips remain intact. Seating blends toward the actual
   chair; standing returns to a clear point beside it before locomotion resumes.
-  The boss's conversation markers are near his office, so a visit does not
-  become a long walk across the showroom. The routine provides 120 seconds of
-  cash counting, 75 seconds of seated smoking, a brief visit, then another
-  120-second seated cash session. Travel, dialogue and small timing variation
-  affect the interval between visits.
+  The boss's conversation markers are at the near end of the showroom. The walk
+  there through the staff corridors still takes about 55 seconds each way, so
+  he sits for about 11 minutes between visits, alternating cash counting and
+  smoking. The first visit starts after 195 seconds. Travel, dialogue and small
+  timing variation affect the interval. If the route gets longer, lengthen the
+  seated stops to match.
 
 Occupied-chair collision exceptions apply to both the physics solver and the
 furniture's custom recovery/sweep queries. Extra query exclusions use weak

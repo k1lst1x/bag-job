@@ -71,7 +71,25 @@ rotation = Vector3(0, 0.000000, 0)
 script = ExtResource("3_stop")
 action = &"CountCash"
 travel_action = &"Walk"
-seconds = 120.0
+seconds = 150.0
+seated = true
+
+[node name="LateSmoke" type="Marker3D" parent="Schedules/MafiaBoss"]
+position = Vector3(-10.8, 0.16, -27)
+rotation = Vector3(0, 0.000000, 0)
+script = ExtResource("3_stop")
+action = &"Idle"
+travel_action = &"Walk"
+seconds = 135.0
+seated = true
+
+[node name="LateCash" type="Marker3D" parent="Schedules/MafiaBoss"]
+position = Vector3(-10.8, 0.16, -27)
+rotation = Vector3(0, 0.000000, 0)
+script = ExtResource("3_stop")
+action = &"CountCash"
+travel_action = &"Walk"
+seconds = 165.0
 seated = true
 
 [node name="Bouncer" type="Node3D" parent="Schedules"]

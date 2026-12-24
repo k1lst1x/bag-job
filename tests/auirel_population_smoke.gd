@@ -138,7 +138,15 @@ func _check_daily_life() -> void:
 		entrance_bouncer = entrance_bouncer and _actor(&"bouncer").global_position.distance_to(origins[&"bouncer"]) < 2.0
 	_check(clear, "Moving actors stay above ground and outside walls and furniture")
 	_check(public_routes, "Citizens and police stay out of both alleys throughout the full circuit")
-	_check(seated_frames > 21600 * 0.82, "Boss spends most of the day seated in the office")
+	# His day is longer than this check, which covers one whole visit to the
+	# showroom. Compare that visit with all the desk time in his schedule.
+	var boss := _actor(&"boss")
+	var desk_seconds := 0.0
+	for stop: Marker3D in boss.profile.get_children():
+		desk_seconds += stop.seconds if stop.seated else 0.0
+	var away_seconds := (21600 - seated_frames) / 60.0
+	_check(boss._seat.seated and desk_seconds > (desk_seconds + away_seconds) * 0.82,
+		"Boss spends most of the day seated in the office (%.0f s at the desk, %.0f s away)" % [desk_seconds, away_seconds])
 	_check(boss_visited and boss_returned, "Boss walks from the safe office into the showroom and back")
 	_check(office_guard and distances[&"security"] > 4.0, "Security walks around the office and stays with the safe")
 	_check(entrance_bouncer, "Bouncer remains on entrance duty")
@@ -159,7 +167,7 @@ func _check_daily_life() -> void:
 	_check(_population.conversation_count > 0 and boss_conversed, "Staff converse with each other and with the visiting boss")
 	_check(seen[&"dealer"].has(&"PhoneCall") and seen[&"dealer"].has(&"Walk"),
 		"Dealer walks the alleys and uses his phone")
-	var prop := _actor(&"boss").persona.get_node("MouthCigar")._prop as SmokingProp
+	var prop := boss.persona.get_node("MouthCigar")._prop as SmokingProp
 	_check(prop.smoke.emitting, "Boss's mouth cigar emits smoke throughout his routines")
 
 
