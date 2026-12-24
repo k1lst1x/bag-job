@@ -36,7 +36,7 @@ The project’s grenade controller owns the fuse, physics and gameplay effects.
 
 | Type | In-game effect |
 | --- | --- |
-| Frag | Deals up to 100 HP at close range and falls off to zero at 8 m. The expanding fireball is followed by embers, smoke and a wide sweep of dust near the ground. Forward+ and Mobile show a short-lived scorch mark on the surface below the blast. Exposed loose props are knocked away. Solid cover shields actors. |
+| Frag | Deals up to 100 HP at close range and falls off to zero at 8 m. The expanding fireball is followed by embers, tumbling debris, smoke and a wide sweep of dust near the ground, and nearby cameras shake briefly without moving the aim. Forward+ and Mobile show a scorch mark on the surface below the blast for about 11 seconds. Exposed loose props are knocked away. Solid cover shields actors. |
 | Smoke | Expands to about 3.8 m and clears after roughly 17 seconds. Dense smoke obscures the player’s view and blocks NPC sight checks. |
 | Flash | Temporarily blinds players and NPCs within 14 m of the detonation, even through walls and while facing away. The entire screen goes white for 1.25 seconds before fading. |
 
