@@ -335,7 +335,7 @@ func _walk(delta: float) -> void:
 	var before := global_position
 	move_and_slide()
 	var travelled := Vector2(global_position.x - before.x, global_position.z - before.z).length()
-	_blocked = _blocked + delta if travelled < 0.002 else maxf(0, _blocked - delta * 0.5)
+	_blocked = _blocked + delta if travelled < maxf(0.002, speed * delta * 0.3) else maxf(0, _blocked - delta * 0.5)
 	if _blocked > 1.5:
 		_blocked = 0
 		_retries += 1
@@ -344,6 +344,7 @@ func _walk(delta: float) -> void:
 		for other: AuirelAmbientActor in director.actors.values():
 			if other != self and other.mode != &"dead" and global_position.distance_to(other.persona.global_position) < 3.0:
 				occupied.append(other.persona.global_position)
+		occupied.append_array(_nearby_cars())
 		_path = route_to(destination, occupied)
 		_path_index = 0
 		if _retries > 3 or _path.is_empty():
@@ -354,6 +355,18 @@ func _walk(delta: float) -> void:
 				cancel_social()
 			else:
 				_start_stop(_stop_index + 1)
+
+
+## Points covering each close car, so a new route leads around it.
+func _nearby_cars() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for car: StreetCar in get_tree().get_nodes_in_group(StreetCar.VEHICLE_GROUP):
+		if global_position.distance_to(car.global_position) > 5.0:
+			continue
+		for row: int in range(-4, 5):
+			for side: float in [-0.6, 0.6]:
+				points.append(car.to_global(Vector3(side, 0.0, row * 0.6)))
+	return points
 
 
 func _travel_speed() -> float:
