@@ -239,7 +239,8 @@ document assumes is present.
 - Auirel has an office worker driving a sedan around the district, plus a
   parked sedan the player can drive. Both avatars have seated steering poses.
   Ten paint colors, four hinged doors, three driving views, lights, and
-  spatial car audio are available. See [Auirel driving](AUIREL_DRIVING.md).
+  spatial car audio are available. The player's car slides on the handbrake,
+  leaves skid marks, and has working gauges. See [Auirel driving](AUIREL_DRIVING.md).
 - The Auirel job has an ending. Once loot is taken, a HUD line and a road marker
   point to the west exit. Leaving on foot or in the car pays $15 per ring and
   $90 per necklace into pocket cash once, then shows results with replay and

@@ -286,7 +286,7 @@ func _check_shots_and_death() -> void:
 		_check(civilian.mode == &"fear" and civilian.current_action == &"Shocked", "A real shot triggers the citizen's fear animation")
 		_check(_actor(&"bouncer2").current_action == &"StopGesture",
 			"Bouncer 2 reserves the stop gesture for the alarm")
-		await _frames(200)
+		await _frames(230) # The first shock lasts a random 3.2 to 3.7 seconds.
 		_check(civilian.current_action == &"HandsUp", "Nearby frightened citizen raises her hands")
 		await _frames(200)
 		_check(civilian.mode == &"flee" and civilian.current_action == &"Flee", "Frightened citizen then flees")

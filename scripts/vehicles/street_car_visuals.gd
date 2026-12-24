@@ -18,6 +18,16 @@ const MATERIALS := {
 	"M_LightHead": &"head", "M_LightTail": &"tail", "M_LightIndicator": &"signal",
 }
 const STEERING_RADIUS := 0.175
+const ARCH_RADIUS := 0.46
+const LEAN_PER_ACCELERATION := 0.0050
+const MAX_LEAN := deg_to_rad(2.6)
+
+const NEEDLE_REST := deg_to_rad(40.6)
+const NEEDLE_SWEEP := deg_to_rad(120.0)
+const DIAL_SPEED := 22.0
+
+static var _sedan_shell: ArrayMesh
+static var _dashboards: Dictionary[Mesh, Array] = {}
 
 @export var replacement_model: PackedScene
 
@@ -36,6 +46,7 @@ var _steering_basis: Basis
 var _steering_angle := 0.0
 var _blink := 0.0
 var _mirrors: Array[StreetCarMirror] = []
+var _needles: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -47,9 +58,15 @@ func _ready() -> void:
 		add_child(imported)
 		model = imported.get_child(0) as Node3D
 		_place_police_plates()
+	else:
+		var shell := model.get_node("Body") as MeshInstance3D
+		if _sedan_shell == null:
+			_sedan_shell = _line_wheel_arches(shell.mesh as ArrayMesh)
+		shell.mesh = _sedan_shell
 	steering_wheel = model.get_node("SteeringWheel")
 	seat = model.get_node("Seat_Driver")
 	_steering_basis = steering_wheel.basis
+	_mount_needles(model.get_node("Interior") as MeshInstance3D)
 	for key: String in DOORS:
 		_doors[key] = model.get_node("Door_" + key) as Node3D
 		_door_angles[key] = 0.0
@@ -77,6 +94,136 @@ func _ready() -> void:
 		_doors[key].add_child(mirror)
 		_mirrors.append(mirror)
 	update_motion(0.0, false, false, false, 0.0)
+
+
+## The imported sedan covers its wheel tubs with the pale cabin lining, which
+## shows as a beige rim around every tire. Give those triangles the dark tub finish.
+func _line_wheel_arches(source: ArrayMesh) -> ArrayMesh:
+	var axles: Array[Vector3] = []
+	for key: String in DOORS:
+		axles.append((model.get_node("Wheel_" + key) as Node3D).position)
+	var tub: Material
+	for index: int in source.get_surface_count():
+		if source.surface_get_material(index).resource_name == "M_WheelWell":
+			tub = source.surface_get_material(index)
+	var fitted := ArrayMesh.new()
+	for index: int in source.get_surface_count():
+		var material := source.surface_get_material(index)
+		var arrays := source.surface_get_arrays(index)
+		var lods := MeshLods.read(source, index)
+		if material.resource_name != "M_Headliner":
+			fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
+			fitted.surface_set_material(fitted.get_surface_count() - 1, material)
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var in_arch := PackedByteArray()
+		in_arch.resize(vertices.size())
+		for vertex: int in vertices.size():
+			var point := vertices[vertex]
+			for axle: Vector3 in axles:
+				if absf(point.x) > 0.415 and point.x * axle.x > 0.0 \
+						and Vector2(point.y - axle.y, point.z - axle.z).length() < ARCH_RADIUS:
+					in_arch[vertex] = 1
+		for arch: int in [0, 1]:
+			var part := arrays.duplicate()
+			part[Mesh.ARRAY_INDEX] = _pick_triangles(arrays[Mesh.ARRAY_INDEX], in_arch, arch)
+			var part_lods := {}
+			for edge: float in lods:
+				var picked := _pick_triangles(lods[edge], in_arch, arch)
+				if not picked.is_empty():
+					part_lods[edge] = picked
+			fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part, [], part_lods)
+			fitted.surface_set_material(fitted.get_surface_count() - 1, tub if arch == 1 else material)
+	return fitted
+
+
+## Lifts both painted needles off the dashboard so they can turn.
+func _mount_needles(cabin: MeshInstance3D) -> void:
+	var source := cabin.mesh as ArrayMesh
+	if not _dashboards.has(source):
+		_dashboards[source] = _split_needles(source)
+	var parts := _dashboards[source]
+	cabin.mesh = parts[0]
+	for index: int in range(1, parts.size(), 2):
+		var needle := MeshInstance3D.new()
+		needle.name = "Speedometer" if index == 1 else "Tachometer"
+		needle.mesh = parts[index]
+		needle.position = parts[index + 1]
+		needle.rotation.z = -NEEDLE_SWEEP - NEEDLE_REST
+		needle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cabin.add_child(needle)
+		_needles.append(needle)
+
+
+## Returns the bare dashboard, then a mesh and hub for each needle, left first.
+static func _split_needles(source: ArrayMesh) -> Array:
+	var bare := ArrayMesh.new()
+	var parts := [bare]
+	for index: int in source.get_surface_count():
+		var material := source.surface_get_material(index)
+		var arrays := source.surface_get_arrays(index)
+		if material.resource_name != "M_GaugeNeedle":
+			bare.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], MeshLods.read(source, index))
+			bare.surface_set_material(bare.get_surface_count() - 1, material)
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var bounds := AABB(vertices[0], Vector3.ZERO)
+		for vertex: Vector3 in vertices:
+			bounds = bounds.expand(vertex)
+		var middle := bounds.get_center().x
+		for side: float in [1.0, -1.0]:
+			var picked := PackedInt32Array()
+			var hub := Vector3(-INF, INF, 0.538)
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for corner: int in indices:
+				var point := vertices[corner]
+				if side * (point.x - middle) > 0.0:
+					picked.append(corner)
+					# The needle rests pointing up and to the right, away from its hub.
+					hub = Vector3(maxf(hub.x, point.x), minf(hub.y, point.y), hub.z)
+			hub += Vector3(-0.0021, 0.0018, 0.0)
+			var moved := vertices.duplicate()
+			for vertex: int in moved.size():
+				moved[vertex] -= hub
+			var part := arrays.duplicate()
+			part[Mesh.ARRAY_VERTEX] = moved
+			part[Mesh.ARRAY_INDEX] = picked
+			var needle := ArrayMesh.new()
+			needle.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+			needle.surface_set_material(0, material)
+			parts.append_array([needle, hub])
+	return parts
+
+
+func update_gauges(speed: float, revs: float, delta: float) -> void:
+	var readings: Array[float] = [speed / DIAL_SPEED, revs]
+	for index: int in _needles.size():
+		var angle := lerpf(-NEEDLE_SWEEP, NEEDLE_SWEEP, clampf(readings[index], 0.0, 1.0)) - NEEDLE_REST
+		_needles[index].rotation.z = lerpf(_needles[index].rotation.z, angle, 1.0 - exp(-9.0 * delta))
+
+
+static func _pick_triangles(indices: PackedInt32Array, in_arch: PackedByteArray, arch: int) -> PackedInt32Array:
+	var picked := PackedInt32Array()
+	for corner: int in range(0, indices.size(), 3):
+		var inside := in_arch[indices[corner]] & in_arch[indices[corner + 1]] & in_arch[indices[corner + 2]]
+		if inside == arch:
+			picked.append_array(indices.slice(corner, corner + 3))
+	return picked
+
+
+## Rolls and pitches the shell on its springs. The physics chassis stays level.
+func lean(forward_acceleration: float, side_acceleration: float, delta: float) -> void:
+	var target := Vector2(
+		clampf(-forward_acceleration * LEAN_PER_ACCELERATION, -MAX_LEAN, MAX_LEAN),
+		clampf(side_acceleration * LEAN_PER_ACCELERATION, -MAX_LEAN, MAX_LEAN)
+	)
+	var current := Vector2(rotation.x, rotation.z)
+	if current == target:
+		return
+	var next := current.lerp(target, 1.0 - exp(-7.0 * delta))
+	if next.distance_to(target) < 0.0004:
+		next = target
+	rotation = Vector3(next.x, 0.0, next.y)
 
 
 func _fit_police_mirror(door: MeshInstance3D, mirror: StreetCarMirror, side: float) -> void:
@@ -110,7 +257,7 @@ func _fit_police_mirror(door: MeshInstance3D, mirror: StreetCarMirror, side: flo
 				normals[vertex] = (normals[vertex] / Vector3(1.8 if outward > 0.10 else 1.0, height_scale, 1.0)).normalized()
 			arrays[Mesh.ARRAY_VERTEX] = vertices
 			arrays[Mesh.ARRAY_NORMAL] = normals
-		fitted.add_surface_from_arrays(source.surface_get_primitive_type(index), arrays)
+		fitted.add_surface_from_arrays(source.surface_get_primitive_type(index), arrays, [], MeshLods.read(source, index))
 		fitted.surface_set_material(index, material)
 	door.mesh = fitted
 

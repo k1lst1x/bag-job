@@ -6,6 +6,7 @@ const PERSONA := preload("res://scenes/characters/police_persona.tscn")
 const DOORS: Array[String] = ["FL", "FR", "RL", "RR"]
 const SEATS: Array[String] = ["Driver", "Passenger", "RearL", "RearR"]
 const STEP_HEIGHT := 0.18
+const LAST_STRETCH := 1.6
 
 var officer_model: PackedScene
 var seat_offset: float
@@ -195,6 +196,20 @@ func move_to(point: Vector3, clip: StringName, speed: float, arrival: StringName
 		_route = navigation.path(global_position, point, false, occupants)
 	_step = 0
 	persona.play_duty(clip if not _route.is_empty() else arrival)
+
+
+## The walking grid is coarse, so a route can end a stride short of the door.
+## Walk that last stretch in a straight line when nothing blocks it.
+func finish_walk_to_car(point: Vector3) -> bool:
+	if moving() or not destination.is_equal_approx(point):
+		return false
+	var stretch := (point - global_position).slide(Vector3.UP)
+	if stretch.length() > LAST_STRETCH or test_move(global_transform.translated(Vector3.UP * 0.03), stretch):
+		return false
+	_route = PackedVector3Array([point])
+	_step = 0
+	persona.play_duty(&"Walk")
+	return true
 
 
 func moving() -> bool:

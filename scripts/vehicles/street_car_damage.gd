@@ -60,7 +60,8 @@ func _split_glass(part: MeshInstance3D) -> void:
 	for index: int in source.get_surface_count():
 		if index == glass_index:
 			continue
-		solid.add_surface_from_arrays(source.surface_get_primitive_type(index), source.surface_get_arrays(index))
+		solid.add_surface_from_arrays(source.surface_get_primitive_type(index), source.surface_get_arrays(index),
+			[], MeshLods.read(source, index))
 		solid.surface_set_material(solid.get_surface_count() - 1, part.get_active_material(index))
 	var glass_material := part.get_active_material(glass_index)
 	var arrays := source.surface_get_arrays(glass_index)

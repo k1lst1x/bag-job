@@ -3,10 +3,17 @@ extends Camera3D
 
 enum View { CHASE, INTERIOR, BONNET }
 
+const TURN_FOLLOW := 6.5
+const SPEED_FOV := 11.0
+const IMPACT_TIME := 0.35
+
 var mode := View.CHASE
 var _boom_distance := 0.0
 var _orbit := 0.0
 var _height := 0.0
+var _heading := Vector3.ZERO
+var _impact := 0.0
+var _impact_strength := 0.0
 var _shape_query := PhysicsShapeQueryParameters3D.new()
 
 
@@ -23,6 +30,18 @@ func switch_view() -> void:
 	_boom_distance = 0.0
 	_orbit = 0.0
 	_height = 0.0
+	_heading = Vector3.ZERO
+
+
+func begin_ride() -> void:
+	mode = View.CHASE
+	_heading = Vector3.ZERO
+	_impact = 0.0
+
+
+func jolt(speed: float) -> void:
+	_impact = IMPACT_TIME
+	_impact_strength = clampf(speed / 14.0, 0.2, 1.0)
 
 
 func orbit(motion: Vector2) -> void:
@@ -36,10 +55,21 @@ func follow(car: StreetCar, delta: float) -> void:
 		cull_mask &= ~PlayerViewLayers.EXTERNAL_BODY
 	else:
 		cull_mask |= PlayerViewLayers.EXTERNAL_BODY
+	var pace := smoothstep(4.0, StreetCar.PLAYER_FORWARD_LIMIT, absf(car.forward_speed()))
+	_impact = maxf(0.0, _impact - delta)
+	var shake := pow(_impact / IMPACT_TIME, 2.0) * _impact_strength
+	h_offset = sin(_impact * 71.0) * 0.10 * shake
+	v_offset = cos(_impact * 93.0) * 0.13 * shake
 	match mode:
 		View.CHASE:
-			fov = 71.0
-			var heading := Vector3(car.global_basis.z.x, 0, car.global_basis.z.z).normalized()
+			fov = 71.0 + SPEED_FOV * pace
+			var ahead := Vector3(car.global_basis.z.x, 0, car.global_basis.z.z).normalized()
+			# Swing in behind the car after a turn so its side shows in the bend.
+			if _heading.is_zero_approx() or _heading.dot(ahead) < -0.5:
+				_heading = ahead
+			else:
+				_heading = _heading.slerp(ahead, 1.0 - exp(-TURN_FOLLOW * delta)).normalized()
+			var heading := _heading
 			var anchor := car.to_global(Vector3(0, 1.52, 0.04))
 			var offset := -heading.rotated(Vector3.UP, _orbit) * 5.8 + Vector3.UP * (1.5 + _height * 3.0)
 			_shape_query.exclude = [car.get_rid()]
@@ -52,11 +82,11 @@ func follow(car: StreetCar, delta: float) -> void:
 			global_position = anchor + offset.normalized() * _boom_distance
 			look_at(anchor + heading * 1.8 - Vector3.UP * 0.15)
 		View.INTERIOR:
-			fov = 79.0
+			fov = 79.0 + SPEED_FOV * 0.5 * pace
 			var seat := car.visuals.seat.position
 			_mount(car, seat + Vector3(0, 1.07, -0.24), Vector3(_height - 0.19, PI + _orbit, 0))
 		View.BONNET:
-			fov = 73.0
+			fov = 73.0 + SPEED_FOV * 0.5 * pace
 			_mount(car, Vector3(0, 1.18, 1.31), Vector3(-0.06, PI, 0))
 	car.visuals.update_driver_mirrors(self if mode == View.INTERIOR else null)
 

@@ -349,6 +349,8 @@ func _board_step() -> void:
 			continue
 		if officer.global_position.distance_to(exit) < 0.5:
 			officer.board(car, slot)
+		elif officer.finish_walk_to_car(exit):
+			continue
 		elif not officer.moving() or not officer.destination.is_equal_approx(exit):
 			officer.return_to_car(exit)
 	if not anyone_out and not car.visuals.doors_in_motion_or_open():
