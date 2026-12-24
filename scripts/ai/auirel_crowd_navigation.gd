@@ -8,6 +8,10 @@ const ORIGIN := Vector2(-46.2, -31.6)
 const SIZE := Vector2i(209, 148)
 const DOOR_REACH := 2.9
 const DOOR_SWING := 2.1
+## Pedestrians treat road outside the painted crossings as a long way round, so
+## they follow the pavement to a crossing.
+const ROAD_WEIGHT := 1.5
+const OPEN_ROAD_WEIGHT := 8.0
 var grid := AStarGrid2D.new()
 var public_grid := AStarGrid2D.new()
 var ready_to_walk: bool = false
@@ -72,16 +76,17 @@ func _sample(cell: Vector2i) -> void:
 	var blocked := height < -0.1 or height > 0.3 or not space.intersect_shape(_query, 1).is_empty()
 	grid.set_point_solid(cell, blocked)
 	_heights[cell] = height
-	grid.set_point_weight_scale(cell, 1.0 if height > 0.1 else 1.5)
+	grid.set_point_weight_scale(cell, 1.0 if height > 0.1 else ROAD_WEIGHT)
 	public_grid.set_point_solid(cell, blocked or not is_public(Vector3(point.x, height, point.y)))
-	public_grid.set_point_weight_scale(cell, 1.0 if height > 0.1 else 1.5)
+	var road_weight := ROAD_WEIGHT if StreetCrossings.contains(point) else OPEN_ROAD_WEIGHT
+	public_grid.set_point_weight_scale(cell, 1.0 if height > 0.1 else road_weight)
 
 
 func is_public(point: Vector3) -> bool:
 	# Main street, south pavement, front entry plaza, and both outer streets.
 	# Excludes the rear courtyard, shop interior and both narrow side alleys.
-	return (Rect2(-45.4, -4.16, 82.0, 16.76).has_point(Vector2(point.x, point.z))
-		or Rect2(8.8, 12.0, 5.8, 3.2).has_point(Vector2(point.x, point.z))
+	# The south pavement reaches the house fronts, which leaves a way past the planters.
+	return (Rect2(-45.4, -4.16, 82.0, 19.36).has_point(Vector2(point.x, point.z))
 		or Rect2(-8.0, -6.9, 13.0, 3.3).has_point(Vector2(point.x, point.z))
 		or Rect2(-45.4, -30.4, 16.8, 57.0).has_point(Vector2(point.x, point.z))
 		or Rect2(24.6, -30.4, 12.0, 57.0).has_point(Vector2(point.x, point.z)))

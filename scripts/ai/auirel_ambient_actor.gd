@@ -23,6 +23,7 @@ var _moving: bool = false
 var _remaining: float = 0.0
 var _blocked: float = 0.0
 var _retries: int = 0
+var _waiting_at_curb: bool = false
 var _focus: Node3D
 var _face := Vector3.FORWARD
 var _pending_clip: StringName = &"Idle"
@@ -52,6 +53,8 @@ var _weapon_warning: float = 0.0
 
 func _ready() -> void:
 	role = profile.role
+	if uses_public_routes():
+		add_to_group(StreetCrossings.WALKER_GROUP)
 	collision_layer = 1
 	collision_mask = 13
 	floor_snap_length = 0.32
@@ -325,6 +328,11 @@ func _walk(delta: float) -> void:
 	var next := global_position + direction * 0.5
 	if not can_route_through(next) or (uses_public_routes() and not navigation.is_public(next)):
 		direction = (_path[_path_index] - global_position).normalized()
+	if _wait_at_curb(global_position + direction * 0.7):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	var speed := _travel_speed()
 	speed *= clampf(global_position.distance_to(destination) * 2.0, 0.25, 1.0)
 	if not navigation.clear_doorway(self, _path, _path_index):
@@ -355,6 +363,16 @@ func _walk(delta: float) -> void:
 				cancel_social()
 			else:
 				_start_stop(_stop_index + 1)
+
+
+func _wait_at_curb(next: Vector3) -> bool:
+	var wait := uses_public_routes() and mode != &"flee" and StreetCrossings.must_wait(get_tree(), global_position, next)
+	if wait:
+		_play(&"Idle")
+	elif _waiting_at_curb:
+		_play(_travel_clip)
+	_waiting_at_curb = wait
+	return wait
 
 
 ## Points covering each close car, so a new route leads around it.

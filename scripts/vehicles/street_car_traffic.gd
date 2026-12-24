@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_progress = curve.get_closest_offset(to_local(car.global_position))
-	drive_lane(car, self, _progress, CRUISE_SPEED, _obstacle)
+	drive_lane(car, self, _progress, CRUISE_SPEED, _obstacle, StreetCrossings.room_to_stop(car, self, _progress))
 
 
 func _on_driver_died() -> void:

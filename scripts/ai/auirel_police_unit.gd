@@ -197,7 +197,7 @@ func _patrol(delta: float) -> void:
 		if not car.player_claimed and car.is_stopped():
 			_deploy_disabled_crew()
 		return
-	Traffic.drive_lane(car, lane, progress, _convoy_pace(7.0), _obstacle)
+	Traffic.drive_lane(car, lane, progress, _convoy_pace(7.0), _obstacle, StreetCrossings.room_to_stop(car, lane, progress))
 	_patrol_time -= delta
 	_radio_timer -= delta
 	if _radio_timer <= 0:

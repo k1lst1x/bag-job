@@ -77,7 +77,9 @@ antenna stays outside the fabric.
   outdoor routes beside the front doors and can leave them to pursue a shooter.
   The courier's route is limited to public streets on the east side.
   Both path shortcuts and replans preserve these boundaries. Discontinuous
-  curb edges are blocked so routes cross at the authored ramps. Sampling is
+  curb edges are blocked so routes cross at the authored ramps. The public grid
+  makes road outside the two painted crossings costly, so people follow the
+  pavement to a crossing. Keep schedule stops off the road. Sampling is
   spread over physics frames at scene entry.
   This grid is for Auirel's mostly level floors, pavements and curb ramps;
   additional floors or stairs need a separate navigation design.
@@ -88,6 +90,11 @@ antenna stays outside the fabric.
   nearby actors are temporarily reserved in the replanned route. An unreachable
   duty is skipped rather than teleporting through an obstacle. Fleeing keeps
   trying an escape rather than abandoning danger for a customer offer.
+- `street_crossings.gd` holds the crossing areas and the right of way. Traffic
+  and patrol cars stop before a crossing somebody is using; police answering a
+  call do not. People wait at the curb while a moving car is about 2 seconds
+  away, unless they are fleeing. `crosswalk_smoke.gd` checks this for a full
+  circuit.
 - `auirel_population.gd` coordinates shop entry greetings, conversations, officer
   visibility, citizen encounters and escape destinations. The dealer's hideouts
   are behind the store and in the eastern shady alley. Escape scoring strongly
