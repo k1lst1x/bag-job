@@ -1,4 +1,5 @@
 extends SceneTree
+## Run at --fixed-fps 60.
 
 
 func _initialize() -> void:

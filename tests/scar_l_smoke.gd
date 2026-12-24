@@ -139,6 +139,10 @@ func _run() -> void:
 	await _pose(false, 13)
 	_check(_player._pistol == previous.weapon and not _weapon.is_visible_in_tree(), "Stow completes the switch to HK416")
 	_player.server_select_quick_slot(1)
+	# The switch runs in the player's own frame update, which this test holds.
+	_player.set_process(true)
+	await _pose(false, 40)
+	_player.set_process(false)
 	_check(_player._pistol == _weapon and _weapon.ammo == full and _weapon.automatic and _weapon.get_module_mask() == REVIEW_LOADOUT,
 		"Primary slot cycles back and preserves ammunition, fire mode and attachments")
 	await _pose(false, 22)

@@ -1,5 +1,5 @@
 extends SceneTree
-## Add -- --capture with a renderer for screenshots in reports/remington_870/.
+## Run at --fixed-fps 60. Add -- --capture with a renderer for screenshots in reports/remington_870/.
 
 const Action := Remington870Model.Action
 const RACK := ^"Props/ShotgunWeaponWall"
@@ -153,7 +153,10 @@ func _run() -> void:
 	await create_timer(0.31).timeout
 	_check(player._pistol == pistol.weapon, "The sidearm draws after the pickup transition")
 	player.server_select_quick_slot(1)
-	await create_timer(0.38).timeout
+	# The switch runs in the player's own frame update, which this test holds.
+	player.set_process(true)
+	await _pose(hands, mount, shotgun, false, 40)
+	player.set_process(false)
 	player.server_select_quick_slot(2)
 	await _pose(hands, mount, shotgun, false, 8)
 	_check(player._pistol == shotgun and shotgun.get_action_sample().x == Action.STOW
@@ -162,6 +165,10 @@ func _run() -> void:
 	await create_timer(0.3).timeout
 	_check(player._pistol == pistol.weapon, "The switch finishes on the requested slot")
 	player.server_select_quick_slot(1)
+	# The switch runs in the player's own frame update, which this test holds.
+	player.set_process(true)
+	await _pose(hands, mount, shotgun, false, 40)
+	player.set_process(false)
 	var travel := shotgun.capture_travel_state()
 	_check(player._pistol == shotgun and shotgun.ammo == 0 and travel.kind == shotgun.kind
 		and travel.module_mask == Remington870Model.MODULES and shotgun.get_module_mask() == Remington870Model.MODULES,

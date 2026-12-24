@@ -208,6 +208,10 @@ func _run() -> void:
 	player.server_set_weapon_module(HK416Model.Module.SUPPRESSOR, true)
 	_check(vector.interact(player) and vector.weapon.get_module_mask() == 0, "Vector keeps its own fit")
 	player.server_select_quick_slot(1)
+	# The switch runs in the player's own frame update, which this test holds.
+	player.set_process(true)
+	await _frames(40)
+	player.set_process(false)
 	_check(player._pistol == weapon and weapon.ammo == remaining and weapon.automatic
 		and weapon.get_module_mask() == HK416Model.Module.SUPPRESSOR,
 		"Slot 1 cycles from Vector to MP5 and retains MP5's magazine, fire mode and suppressor")
@@ -390,28 +394,38 @@ func _view_frames(count: int, weapon: MP5Weapon, hands: PistolHands, mount: Pist
 
 
 func _check_cuff_mesh(hands: PistolHands) -> void:
+	# The view sleeves are generated as closed tubes, so their triangles no longer match the jacket.
 	var skeleton := hands._skeleton
 	for side: String in ["Left", "Right"]:
 		var wrist := skeleton.get_bone_global_rest(skeleton.find_bone(side + "Hand")).origin
-		var original := _cuff_triangle_count(hands._body_sweater.mesh, wrist)
-		var view := _cuff_triangle_count(hands._sleeves.mesh, wrist)
-		_check(original > 0 and view == original, "%s view sleeve retains all %d cuff triangles (%d found)"
-			% [side, original, view])
+		var elbow := skeleton.get_bone_global_rest(skeleton.find_bone(side + "LowerArm")).origin
+		var edges := _forearm_edges(hands._sleeves.mesh, wrist, elbow)
+		var gaps := 0
+		for uses: int in edges.values():
+			gaps += int(uses != 2)
+		_check(edges.size() > 500 and gaps == 0,
+			"%s view sleeve is closed from the elbow to the cuff (%d edges, %d gaps)" % [side, edges.size(), gaps])
 
 
-func _cuff_triangle_count(mesh: Mesh, wrist: Vector3) -> int:
-	const CUFF_RADIUS := 0.06
-	var count := 0
+## Counts how many triangles share each edge of the forearm, joining the cloth and cuff surfaces by position.
+func _forearm_edges(mesh: Mesh, wrist: Vector3, elbow: Vector3) -> Dictionary[String, int]:
+	var edges: Dictionary[String, int] = {}
+	var axis := (wrist - elbow).normalized()
 	for surface in mesh.get_surface_count():
 		var arrays := mesh.surface_get_arrays(surface)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		for triangle in range(0, indices.size(), 3):
-			if (vertices[indices[triangle]].distance_squared_to(wrist) <= CUFF_RADIUS * CUFF_RADIUS
-					and vertices[indices[triangle + 1]].distance_squared_to(wrist) <= CUFF_RADIUS * CUFF_RADIUS
-					and vertices[indices[triangle + 2]].distance_squared_to(wrist) <= CUFF_RADIUS * CUFF_RADIUS):
-				count += 1
-	return count
+			for corner in 3:
+				var from := vertices[indices[triangle + corner]]
+				var to := vertices[indices[triangle + (corner + 1) % 3]]
+				if minf((from - elbow).dot(axis), (to - elbow).dot(axis)) < 0.0 or from.is_equal_approx(to):
+					continue
+				var ends: Array[String] = [str(from.snappedf(0.00001)), str(to.snappedf(0.00001))]
+				ends.sort()
+				var edge := ends[0] + ends[1]
+				edges[edge] = edges.get(edge, 0) + 1
+	return edges
 
 
 func _check_support_elbow(skeleton: Skeleton3D, camera: Camera3D, pose: String) -> void:
