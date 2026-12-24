@@ -113,6 +113,7 @@ func _physics_process(delta: float) -> void:
 		if _quiet_time == 0.0 and mode in [&"fear", &"flee"]:
 			_start_stop(_stop_index)
 	if seat_phase in [SeatPhase.SITTING, SeatPhase.STANDING_UP]:
+		_tick_speech(delta) # The line still runs out while the seat animation plays.
 		return
 	if seat_phase == SeatPhase.AT_DESK and not _furniture_is_in_place():
 		_stand_up()

@@ -223,8 +223,7 @@ func _physics_process(delta: float) -> void:
 		_play(_travel_clip if _moving else current_action)
 	_event_cooldown = maxf(0, _event_cooldown - delta)
 	_weapon_warning = maxf(0, _weapon_warning - delta)
-	_speech_time = maxf(0, _speech_time - delta)
-	_speech.visible = _speech_time > 0.0
+	_tick_speech(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	if _moving:
@@ -665,6 +664,11 @@ func say(line: String, seconds: float = 3.5) -> void:
 	_speech_time = seconds
 	_speech.show()
 	_speech_mouth.say(line, seconds)
+
+
+func _tick_speech(delta: float) -> void:
+	_speech_time = maxf(0, _speech_time - delta)
+	_speech.visible = _speech_time > 0.0
 
 
 func _stop_speaking() -> void:
