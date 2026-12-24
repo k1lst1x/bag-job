@@ -249,7 +249,9 @@ func follow(weapon: PistolWeapon, pullback: float = 0.0, inspection_weight: floa
 		_right_ik.magnet = _lower_right_elbow(_skeleton.to_local(right_target.origin))
 	elif _weapon_kind == PistolWeapon.Kind.VECTOR:
 		_right_ik.magnet = _skeleton.to_local(right_target * VECTOR_RIGHT_ELBOW)
-	if rifle and (_weapon_kind == PistolWeapon.Kind.AR15 or _tracksuit or reload_weight > 0.0):
+	# Solve the support arm every frame. Doing it only during a reload left the
+	# shoulder and elbow in a different place afterwards.
+	if rifle:
 		var shoulder_weight := 1.0 - reload_weight
 		if PistolWeapon.is_smg(_weapon_kind) or _weapon_kind == PistolWeapon.Kind.AA12:
 			shoulder_weight = 1.0
