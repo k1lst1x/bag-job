@@ -7,6 +7,9 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
 - City surface tiles — `asphalt`, `paving`, `brick`, `plaster`, and `grime` PNGs in
   `assets/levels/jewelry_district/surfaces/`, painted by `build_surfaces.py` in the
   same folder. No third-party images. See `docs/CITY_SURFACES.md`.
+- Street art atlas — `assets/levels/jewelry_district/street_art/street_art.png`,
+  posters and graffiti drawn by `scripts/tools/bake_street_art.gd`. Its lettering
+  uses the Bungee font listed below. See `docs/STREET_DRESSING.md`.
 
 ## User-supplied preview assets
 
@@ -118,6 +121,14 @@ See `docs/open_asset_catalog.md` for the larger CC0 ecosystem and the recommende
 | [8 Free Blocky Characters](https://vuena.itch.io/blocky-characters-free-sample) | Cleaner chunky-character alternative | GLB, FBX | CC0 | None | Shortlisted; manual itch download needed |
 | [Low Poly Bank & Heist Pack](https://akochan-lu.itch.io/low-poly-bank-heist-pack-50) | Heist prop coverage | GLB, FBX, OBJ | Royalty-free commercial license | See pack terms | Paid candidate; do not purchase yet |
 | [Low Poly Industrial Pack](https://akochan-lu.itch.io/low-poly-industrial-pack-60) | Industrial prop coverage | GLB, FBX, OBJ | Royalty-free commercial license | See pack terms | Paid candidate; do not purchase yet |
+
+## Fonts
+
+- Bungee Regular — `assets/third_party/bungee/Bungee-Regular.ttf`, from the
+  [Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/bungee),
+  unmodified. Copyright 2023 The Bungee Project Authors. SIL Open Font License
+  1.1, kept beside the font in `LICENSE.txt`; it must ship with the font.
+  SHA-256 `c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f`. Used for shop signs and the street art atlas.
 
 ## Approval checklist
 

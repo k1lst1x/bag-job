@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/gameplay/auirel_getaway.gd" id="21_getaway"]
 [ext_resource type="Script" path="res://scripts/ui/heist_results.gd" id="22_results"]
 [ext_resource type="Script" path="res://scripts/presentation/auirel_street_life.gd" id="23_street_life"]
+[ext_resource type="Script" path="res://scripts/presentation/street_dressing.gd" id="24_street_dressing"]
 
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
@@ -100,6 +101,9 @@ position = Vector3(15.574, 1.65, -11.2)
 rotation_degrees = Vector3(0, -90, 0)
 
 [node name="WorldCollision" parent="." instance=ExtResource("2_collision")]
+
+[node name="StreetDressing" type="Node3D" parent="."]
+script = ExtResource("24_street_dressing")
 
 [node name="OuterBlocks" parent="." instance=ExtResource("19_outer_blocks")]
 

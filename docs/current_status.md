@@ -238,6 +238,9 @@ document assumes is present.
   through the Music bus while visiting Auirel.
 - Auirel's roads, sidewalks, roofs, and facades have painted tiles over the
   models' flat palette. See [City surfaces](CITY_SURFACES.md).
+- Auirel's streets have eight shop fronts with signs and awnings, plus posters,
+  graffiti, and street props. The shops cannot be entered. See
+  [Street dressing](STREET_DRESSING.md).
 - Auirel has an office worker driving a sedan around the district, plus a
   parked sedan the player can drive. Both avatars have seated steering poses.
   Ten paint colors, four hinged doors, three driving views, lights, and
