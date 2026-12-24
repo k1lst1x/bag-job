@@ -4,7 +4,10 @@ The burgundy sedan is parked at the curb west of the jewelry-store entrance.
 Walk around to the road side, look at the driver's door, and press E. CoolGuy
 and the Heist Robber both sit in the sedan and steer. The green sedan is driven
 by an office worker who follows a district loop and yields to obstacles in the
-lane. The police sedan and SUV can be driven after their crews leave and the
+lane. After about 3 seconds behind a standing car he drives around it on the
+oncoming side, if the road is straight, nobody is on a crossing, and no other
+car can get there in time (`street_car_passing.gd`). Police cars do not pass.
+The police sedan and SUV can be driven after their crews leave and the
 cars stop. Their registrations are AU 901 and AU 902.
 
 | Control | Action |
@@ -81,6 +84,7 @@ Run the driving regression with the project Godot binary.
 godot --headless --fixed-fps 60 --path . --script res://tests/auirel_vehicle_smoke.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/auirel_vehicle_damage_smoke.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/street_car_handling_smoke.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/street_car_passing_smoke.gd
 ```
 
 The driving test covers a full traffic lap, stopping for an obstacle, paint isolation,
@@ -89,4 +93,5 @@ drive, brake, reverse, and damage-free exits on clear road and beside a curb.
 The damage test covers both bags, civilian and police windshield hits, player
 entry into cleared cruisers, the wide mirror faces, tire contact, engine
 failure, ground-level recovery from a collision, and live frags inside and
-beside cars with civilian and police occupants.
+beside cars with civilian and police occupants. The passing test blocks the lane
+in three places, then checks that traffic waits while the oncoming side is taken.

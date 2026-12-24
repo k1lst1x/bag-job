@@ -42,6 +42,20 @@ static func room_to_stop(vehicle: StreetCar, lane: Path3D, progress: float) -> f
 	return INF
 
 
+## True when somebody is on a crossing within `distance` ahead in the lane.
+static func busy_between(vehicle: StreetCar, lane: Path3D, progress: float, distance: float) -> bool:
+	for area: Rect2 in AREAS:
+		if not _in_use(vehicle, area):
+			continue
+		var ahead := 0.0
+		while ahead <= distance:
+			var point := lane.to_global(lane.curve.sample_baked(fposmod(progress + ahead, lane.curve.get_baked_length()), true))
+			if area.has_point(Vector2(point.x, point.z)):
+				return true
+			ahead += 1.0
+	return false
+
+
 static func _in_use(vehicle: StreetCar, area: Rect2) -> bool:
 	for walker: AuirelAmbientActor in vehicle.get_tree().get_nodes_in_group(WALKER_GROUP):
 		if walker.mode != &"dead" and area.has_point(Vector2(walker.global_position.x, walker.global_position.z)):
