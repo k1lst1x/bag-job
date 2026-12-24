@@ -201,8 +201,8 @@ func refresh_near(point: Vector3) -> void:
 		for x: int in range(cell.x - 6, cell.x + 7):
 			if grid.is_in_bounds(x, z):
 				_sample(Vector2i(x, z))
-	for z: int in range(cell.y - 5, cell.y + 6):
-		for x: int in range(cell.x - 5, cell.x + 6):
+	for z: int in range(cell.y - 6, cell.y + 7):
+		for x: int in range(cell.x - 6, cell.x + 7):
 			if grid.is_in_bounds(x, z):
 				_guard_curb(Vector2i(x, z))
 

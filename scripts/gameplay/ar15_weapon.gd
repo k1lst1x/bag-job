@@ -225,7 +225,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _spray_step > 0:
 		_spray_elapsed += delta
-		if _spray_elapsed >= SPRAY_RECOVERY_END or not is_visible_in_tree():
+		if _spray_elapsed >= SPRAY_RECOVERY_END or not is_raised():
 			_reset_spray()
 		else:
 			motion.aim_recoil = _get_spray_offset() * motion.recoil_scale * (PI / 180.0) * SPRAY_STRENGTH * spray_scale
@@ -235,7 +235,7 @@ func _physics_process(delta: float) -> void:
 			_cooldown = 0.0
 	var wants_shot := _shot_requested or (automatic and _held)
 	_shot_requested = false
-	if wants_shot and ammo > 0 and _reload == null and _cooldown <= 0.0 and is_visible_in_tree():
+	if wants_shot and ammo > 0 and _reload == null and _cooldown <= 0.0 and is_raised():
 		_fire()
 	_cooldown = maxf(0.0, _cooldown)
 

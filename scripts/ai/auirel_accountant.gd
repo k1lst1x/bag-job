@@ -152,7 +152,7 @@ func _release_seat() -> void:
 
 
 func react_to_shot(origin: Vector3, noise_scale: float = 1.0) -> void:
-	if mode == &"dead" or persona.is_knocked_out() or global_position.distance_to(origin) > 18.0:
+	if mode == &"dead" or persona.is_knocked_out() or global_position.distance_to(origin) > 18.0 * noise_scale:
 		return
 	_quiet_time = QUIET_TIME
 	if seat_phase == SeatPhase.ON_FOOT:

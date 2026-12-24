@@ -23,7 +23,8 @@ document assumes is present.
 - Test Room and Auirel have a lower-left quick bar. Players can switch between
   weapons. Each keeps its own magazine, and the rifles and Glock keep their fire modes.
   Auirel’s street dealer sells joints and cigars for pocket cash, usable via Q.
-  Slot 3 is reserved for grenades. See [Quick bar](QUICK_BAR.md).
+  Grenades use slot 4. Co-op guests can fire every automatic weapon, change its
+  fire mode and keep using weapons after a round restart. See [Quick bar](QUICK_BAR.md).
 
 - The [revolver](revolver_weapon.md) sits on the Test Room weapon wall and retains
   its six-chamber load when holstered or taken to Auirel. Stocked grenades use slot 4.

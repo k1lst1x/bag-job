@@ -360,6 +360,18 @@ func _reload_player_weapon(peer_id: int) -> void:
 		player.server_reload_weapon()
 
 
+func request_weapon_action() -> void:
+	_request_weapon_action.rpc_id(1, round_generation)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_weapon_action(generation: int) -> void:
+	if multiplayer.is_server() and generation == round_generation:
+		var player := _peer_players.get(multiplayer.get_remote_sender_id()) as CharacterBody3D
+		if is_instance_valid(player):
+			player.server_change_weapon_action()
+
+
 func request_taunt(hand_mode: int = -1, smoke_state: int = 0) -> void:
 	if multiplayer.is_server():
 		_execute_taunt(multiplayer.get_unique_id(), hand_mode, smoke_state)

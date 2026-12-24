@@ -364,20 +364,38 @@ func _update_response() -> void:
 		return
 	_repath = 0.85
 	var goal := _contact
-	var doors := get_tree().current_scene.get_node_or_null("FrontDoors") as AuirelRearDoors
-	if doors != null and global_position.z > doors.global_position.z and goal.z < doors.global_position.z - 0.8:
-		if doors.open_fraction < 0.9:
-			if not doors.target_open:
-				doors.request_toggle(self)
-			goal = doors.global_position + Vector3(0, 0, 2.1)
-		else:
-			navigation.refresh_near(doors.global_position)
+	goal = _through_front_doors(goal)
 	if global_position.distance_to(goal) < 0.85:
 		watch(_contact, &"CoverCrouch" if _fired else &"CoverAim")
 	elif sees_suspect and global_position.distance_to(goal) < 17.0:
 		move_to(goal, &"AimWalk", 1.2, &"CoverAim")
 	else:
 		move_to(goal, &"ArmedRun", 3.4, &"CoverCrouch")
+
+
+## Opens the front doors in either direction, waiting beside them until they part.
+func _through_front_doors(goal: Vector3) -> Vector3:
+	var doors := get_tree().current_scene.get_node_or_null("FrontDoors") as AuirelRearDoors
+	if doors == null:
+		return goal
+	var line := doors.global_position.z
+	var entering := global_position.z > line and goal.z < line - 0.8
+	var leaving := goal.z > line and AuirelResponder.STORE_BOUNDS.has_point(Vector2(global_position.x, global_position.z))
+	if not entering and not leaving:
+		return goal
+	if doors.open_fraction < 0.9:
+		if not doors.target_open:
+			doors.request_toggle(self)
+		return doors.global_position + Vector3.BACK * (2.1 if entering else -1.75)
+	navigation.refresh_near(doors.global_position)
+	return goal
+
+
+func return_to_car(spot: Vector3) -> void:
+	if _repath > 0.0:
+		return
+	_repath = 0.85
+	move_to(_through_front_doors(spot), &"Walk", 1.5)
 
 
 func _engage() -> void:

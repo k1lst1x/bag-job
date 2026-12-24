@@ -112,6 +112,15 @@ func _run() -> void:
 	_check(punched.size() == 2 and player._health < player.maximum_health,
 		"Both bouncers close in and land a punch on the player")
 	player.global_position = Vector3(-29.0, 0.17, 13.0)
+	# Shut one officer in the store: the crew must still get everyone back out.
+	var doors := world.get_node("FrontDoors") as AuirelRearDoors
+	var straggler: AuirelPoliceOfficer = dispatch.units[0].crew[0]
+	straggler.global_position = Vector3(-3.8, 0.17, -10.0)
+	population.process_mode = Node.PROCESS_MODE_DISABLED # Nobody else may open the doors.
+	for frame: int in 120:
+		doors.target_open = false
+		await physics_frame
+	_check(doors.open_fraction < 0.1 and straggler.global_position.z < doors.global_position.z, "The doors close with an officer inside")
 	var back_on_patrol: Dictionary = {}
 	for frame: int in 5000:
 		await physics_frame

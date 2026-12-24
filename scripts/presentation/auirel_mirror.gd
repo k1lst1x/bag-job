@@ -1,5 +1,8 @@
 extends MeshInstance3D
 
+## Beyond the restroom the reflection is hidden by walls but would still render.
+const VIEW_RANGE := 9.0
+
 @onready var _view: SubViewport = $Reflection
 @onready var _camera: Camera3D = $Reflection/Camera3D
 @onready var _glass: CollisionShape3D = $BlastGlass/Bounds
@@ -33,7 +36,7 @@ func _process(_delta: float) -> void:
 		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	var eye := to_local(viewer.get_camera_transform().origin)
-	if eye.z < 0.05 or eye.length_squared() > 400.0:
+	if eye.z < 0.05 or eye.length_squared() > VIEW_RANGE * VIEW_RANGE:
 		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 

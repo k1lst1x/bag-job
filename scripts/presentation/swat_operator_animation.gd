@@ -25,14 +25,7 @@ var _reload_length: float
 
 func _ready() -> void:
 	super._ready()
-	var imported := preview_clips.duplicate()
-	preview_clips.clear()
-	for clip: StringName in PREVIEW_ORDER:
-		if imported.has(clip):
-			preview_clips.append(clip)
-	for clip: StringName in imported:
-		if not preview_clips.has(clip):
-			preview_clips.append(clip)
+	order_preview_clips(PREVIEW_ORDER)
 	_mount_carbine()
 	_update_carbine()
 

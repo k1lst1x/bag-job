@@ -2,6 +2,8 @@ class_name AuirelAmbientActor
 extends CharacterBody3D
 ## Offline ambient role: physical locomotion, authored work stops and interrupts.
 
+const SHOP_REACH := 3.5
+
 var profile: Node3D
 var navigation: AuirelCrowdNavigation
 var director: Node3D
@@ -442,14 +444,15 @@ func react_to_shot(origin: Vector3, noise_scale: float = 1.0) -> void:
 		mode = &"fear"
 		_moving = false
 		_focus = director.player
-		_remaining = 3.2
+		_remaining = 3.2 + randf_range(0.0, 0.5) # Spread the crowd's route searches.
 		if not persona._resolve_animation(&"Shocked").is_empty():
 			_play(&"Shocked")
 		else:
 			_play(&"HandsUp" if global_position.distance_to(origin) < 4.0 else &"Cower")
 		return
 	if role == &"dealer":
-		flee_from(origin)
+		if mode != &"flee":
+			flee_from(origin)
 		return
 	mode = &"alarm"
 	_focus = director.player
@@ -529,7 +532,8 @@ func interact(actor: CharacterBody3D) -> bool:
 		_focus = actor
 		mode = &"offer"
 		_moving = false
-		_remaining = 12.0
+		_play(&"Idle")
+		attend_customer()
 		return true
 	if not multiplayer.is_server() or mode in [&"dead", &"flee", &"hide", &"held_up"] or persona.is_knocked_out() or _event_cooldown > 0 or not can_see_through_smoke(actor):
 		return false
@@ -560,6 +564,11 @@ func interact(actor: CharacterBody3D) -> bool:
 	return true
 
 
+## Keeps the vendor facing the buyer for as long as the shop menu is open.
+func attend_customer() -> void:
+	_remaining = maxf(_remaining, 3.0)
+
+
 func shop_name() -> String:
 	return "Street Dealer"
 
@@ -571,7 +580,17 @@ func shop_offers() -> Array[Dictionary]:
 func can_shop(actor: CharacterBody3D) -> bool:
 	return multiplayer.is_server() and role == &"dealer" and not actor._is_dead \
 		and mode not in [&"dead", &"flee", &"hide"] and not persona.is_knocked_out() \
-		and actor._is_valid_interaction_target(self) and can_see_through_smoke(actor)
+		and not persona.is_flash_blind() and _customer_in_reach(actor) and can_see_through_smoke(actor)
+
+
+## Passers-by and a changed stance do not end a trade; distance and walls do.
+func _customer_in_reach(actor: CharacterBody3D) -> bool:
+	if actor.get_world_3d() != get_world_3d() or actor.global_position.distance_to(global_position) > SHOP_REACH:
+		return false
+	var ignored := navigation.ignored.duplicate()
+	ignored.append(actor.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(actor.camera.global_position, global_position + Vector3.UP * 1.3, 1, ignored)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func buy_shop_item(actor: CharacterBody3D, item: int) -> String:
@@ -591,6 +610,9 @@ func buy_shop_item(actor: CharacterBody3D, item: int) -> String:
 
 
 func get_prompt() -> String:
+	if role == &"dealer" and mode != &"dead" and not persona.is_knocked_out() \
+			and (mode in [&"flee", &"hide"] or persona.is_flash_blind()):
+		return "Street Dealer unavailable"
 	if mode in [&"dead", &"flee", &"hide"] or persona.is_knocked_out():
 		return ""
 	if _seat != null and _seat.seated and role != &"boss":

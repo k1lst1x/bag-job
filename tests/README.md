@@ -13,6 +13,7 @@ for local setup.
 ## Core & Movement
 
 - `brilliant_interaction_smoke.gd`
+- `code_conflicts_smoke.gd`
 - `cash_packing_smoke.gd`
 - `crouch_hands_transition_smoke.gd`
 - `crouch_pose_regression.gd`
@@ -73,6 +74,7 @@ for local setup.
 - `bouncer_smoke.gd`
 - `cast_animations_smoke.gd`
 - `cast_clearance_smoke.gd`
+- `dealer_shop_smoke.gd`
 - `corpse_drag_view_smoke.gd`
 - `dex_smoke.gd`
 - `existing_cast_animations_smoke.gd`
@@ -152,6 +154,7 @@ These need the models from [Git LFS](../docs/setup/git_lfs.md).
 - `beretta_reflex_network_smoke.gd`
 - `cash_packing_network_smoke.gd`
 - `grenades_network_smoke.gd`
+- `guest_restart_network_smoke.gd`
 - `loose_cash_network_smoke.gd`
 - `mp5_network_smoke.gd`
 - `network_session_smoke.gd`

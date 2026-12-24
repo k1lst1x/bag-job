@@ -1796,8 +1796,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if has_drawn_pistol:
 			_request_weapon_reload()
-		else:
-			_request_reset()
+		elif _network_world() != null:
+			_request_reset() # The Test Room shortcut; elsewhere R only reloads.
 	elif event.is_action_pressed("interact") and not event.is_echo():
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_request_interaction()
@@ -1813,19 +1813,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		if has_drawn_pistol:
 			_request_weapon_reload()
 	elif has_drawn_pistol and event.is_action_pressed("toggle_fire_mode") and not event.is_echo() \
-			and (_pistol is RevolverWeapon or (_pistol is GlockWeapon and event is InputEventKey and event.shift_pressed)):
+			and (_pistol is RevolverWeapon or (event is InputEventKey and event.shift_pressed)):
 		_change_weapon_action()
 	elif event.is_action_pressed("taunt") and not event.is_echo():
 		var game_settings := get_node_or_null("/root/GameSettings")
 		if game_settings != null and game_settings.taunt_hands >= 3:
 			_request_taunt()
 		elif has_drawn_pistol:
-			if _pistol.is_active():
-				_change_weapon_action()
+			_change_weapon_action()
 		else:
 			_request_taunt()
 	elif event.is_action_pressed("toggle_fire_mode") and not event.is_echo():
-		if has_drawn_pistol and _pistol.is_active():
+		if has_drawn_pistol:
 			_change_weapon_action()
 	elif event.is_action_released("taunt") or event.is_action_released("toggle_fire_mode"):
 		if taunt_mode == TauntTriggerMode.HOLD:
@@ -1924,9 +1923,21 @@ func server_release_weapon_fire() -> void:
 
 
 func _change_weapon_action() -> void:
+	# A guest only holds the view copy, which is never activated.
+	if multiplayer.is_server() and not _pistol.is_active():
+		return
 	var message := _pistol.toggle_fire_mode()
 	if not message.is_empty():
 		show_interaction_message(message)
+	var world := _network_world()
+	if world != null and _is_network_active() and not multiplayer.is_server():
+		world.request_weapon_action()
+
+
+## The host fires for every guest, so its copy has to follow the guest's selector.
+func server_change_weapon_action() -> void:
+	if multiplayer.is_server() and not _restart_input_blocked and _can_fire_weapon() and _pistol.is_active():
+		_pistol.toggle_fire_mode()
 
 
 func _physics_process(delta: float) -> void:
@@ -1956,10 +1967,11 @@ func _collect_and_submit_input() -> void:
 	if _restart_input_blocked and not Input.is_anything_pressed():
 		_restart_input_blocked = false
 	if _interaction_menu_open or _restart_input_blocked:
+		var keep_crouch: bool = _interaction_menu_open and is_crouching
 		if network_world != null and _is_network_active():
-			network_world.submit_player_input(Vector2.ZERO, false, false, _look_yaw, _look_pitch)
+			network_world.submit_player_input(Vector2.ZERO, false, false, _look_yaw, _look_pitch, Vector2.ZERO, keep_crouch)
 		else:
-			set_server_input(Vector2.ZERO, false, false, _look_yaw, _look_pitch)
+			set_server_input(Vector2.ZERO, false, false, _look_yaw, _look_pitch, Vector2.ZERO, keep_crouch)
 		return
 	var movement: Vector2 = Vector2.ZERO
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -2574,6 +2586,8 @@ func set_interaction_menu_open(open: bool) -> void:
 		_interaction_menu_target_pitch = _look_pitch
 		if is_instance_valid(_pistol):
 			_pistol.cancel_trigger()
+		if multiplayer.is_server() and grenade_throw_phase in [GrenadeThrow.PULLING_PIN, GrenadeThrow.PRIMED]:
+			grenade_throw_phase = GrenadeThrow.IDLE # The menu would swallow the button release.
 	else:
 		_look_pitch = _interaction_menu_start_pitch
 		_apply_camera_pose(_look_pitch)
@@ -3139,7 +3153,7 @@ func _update_vehicle_tumble(delta: float) -> void:
 	interaction_ray.enabled = true
 	_draw_selected_weapon(false)
 	reset_physics_interpolation()
-	_restart_input_blocked = true
+	_restart_input_blocked = _is_local_player # Only the local player can release it.
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -3778,7 +3792,7 @@ func restart_for_round(spawn: Transform3D) -> void:
 		pistol_mount.restore_weapon_shadows()
 		pistol_mount.reset_aim()
 	_update_pistol_presentation(0.0)
-	_restart_input_blocked = true
+	_restart_input_blocked = _is_local_player # Only the local player can release it.
 
 
 func server_reset_to_spawn() -> void:

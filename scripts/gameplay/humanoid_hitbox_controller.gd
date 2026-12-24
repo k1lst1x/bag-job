@@ -19,6 +19,7 @@ var _wound_anchors: Dictionary[MeshInstance3D, Dictionary] = {}
 static var _wound_material: ShaderMaterial
 
 const MAX_WOUNDS_PER_CHARACTER := 16
+const SHOT_REACH := 2.5
 
 const STANDARD_BONE_MAPPINGS: Dictionary = {
 	&"head": [&"Head", &"head", &"mixamorig:Head", &"DEF-head"],
@@ -363,6 +364,16 @@ func _skinned_vertex(source: Dictionary, index: int) -> Vector3:
 			var pose := _rendered_bone_poses[bone] if not _rendered_bone_poses.is_empty() else _skeleton.get_bone_global_pose(bone)
 			result += (pose * vertex) * weights[offset]
 	return result
+
+
+## Cheap rejection before the per-limb tests. A thrown body can lie far from its root.
+func is_clear_of(from: Vector3, to: Vector3) -> bool:
+	var body := get_parent() as Node3D
+	var ragdoll := body.get_node_or_null("Ragdoll") as HumanoidRagdoll
+	if ragdoll != null and ragdoll.is_active():
+		return false
+	var center := body.global_position + Vector3.UP
+	return Geometry3D.get_closest_point_to_segment(center, from, to).distance_squared_to(center) > SHOT_REACH * SHOT_REACH
 
 
 func intersect_shot(from: Vector3, to: Vector3, include_armor: bool = true) -> Dictionary:

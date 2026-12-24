@@ -155,26 +155,7 @@ func load_settings() -> void:
 		window_mode = clampi(int(config.get_value(GRAPHICS_SECTION, "window_mode", DEFAULT_WINDOW_MODE)), WindowMode.WINDOWED, WindowMode.FULLSCREEN)
 		vsync_enabled = bool(config.get_value(GRAPHICS_SECTION, "vsync_enabled", DEFAULT_VSYNC_ENABLED))
 	else:
-		taunt_key = DEFAULT_KEY
-		taunt_hands = DEFAULT_HANDS
-		master_volume = DEFAULT_MASTER_VOLUME
-		sfx_volume = DEFAULT_SFX_VOLUME
-		music_volume = DEFAULT_MUSIC_VOLUME
-		mouse_sensitivity = DEFAULT_MOUSE_SENSITIVITY
-		graphics_preset = DEFAULT_GRAPHICS_PRESET
-		render_scale = DEFAULT_RENDER_SCALE
-		fsr_enabled = DEFAULT_FSR_ENABLED
-		shadow_quality = DEFAULT_SHADOW_QUALITY
-		shadow_filter_quality = SHADOW_FILTER_BY_QUALITY[shadow_quality] as RenderingServer.ShadowQuality
-		ssao_enabled = DEFAULT_SSAO
-		ssil_enabled = DEFAULT_SSIL
-		glow_enabled = DEFAULT_GLOW
-		secondary_shadows_enabled = DEFAULT_SECONDARY_SHADOWS
-		anti_aliasing = DEFAULT_AA
-		max_fps = DEFAULT_MAX_FPS
-		show_fps = DEFAULT_SHOW_FPS
-		window_mode = DEFAULT_WINDOW_MODE
-		vsync_enabled = DEFAULT_VSYNC_ENABLED
+		_restore_default_values()
 
 
 func save_settings() -> void:
@@ -379,7 +360,7 @@ func set_secondary_shadows_enabled(enabled: bool) -> void:
 
 
 func set_anti_aliasing(aa_mode: int) -> void:
-	anti_aliasing = clampi(aa_mode, 0, 3)
+	anti_aliasing = clampi(aa_mode, 0, AntiAliasing.TAA_FXAA)
 	_check_custom_preset()
 	apply_graphics_settings()
 	save_settings()
@@ -492,9 +473,7 @@ func apply_display_settings() -> void:
 	)
 
 
-func reset_to_defaults() -> void:
-	var avatar_changed := player_avatar != Avatar.COOL_GUY
-	player_avatar = Avatar.COOL_GUY
+func _restore_default_values() -> void:
 	taunt_key = DEFAULT_KEY
 	taunt_hands = DEFAULT_HANDS
 	master_volume = DEFAULT_MASTER_VOLUME
@@ -515,6 +494,12 @@ func reset_to_defaults() -> void:
 	show_fps = DEFAULT_SHOW_FPS
 	window_mode = DEFAULT_WINDOW_MODE
 	vsync_enabled = DEFAULT_VSYNC_ENABLED
+
+
+func reset_to_defaults() -> void:
+	var avatar_changed := player_avatar != Avatar.COOL_GUY
+	player_avatar = Avatar.COOL_GUY
+	_restore_default_values()
 
 	apply_input_mapping()
 	apply_audio_settings()

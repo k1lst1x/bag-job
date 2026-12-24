@@ -626,36 +626,3 @@ func _attach_riot_helmet(skeleton: Skeleton3D) -> void:
 	helmet.rotation_degrees = Vector3(4.0, 0.0, 0.0)
 	helmet.scale = Vector3.ONE * 1.03
 	_helmet_attachment.add_child(helmet)
-
-
-static func _apply_undead_materials(skeleton: Skeleton3D, archetype: int) -> void:
-	var skin_tint := Color(0.56, 0.66, 0.52) if archetype == 0 else (Color(0.50, 0.56, 0.48) if archetype == 1 else Color(0.45, 0.54, 0.43))
-	var cloth_tint := Color(0.52, 0.56, 0.52) if archetype == 0 else (Color(0.45, 0.46, 0.50) if archetype == 1 else Color(0.42, 0.44, 0.48))
-	var eye_glow := Color(0.85, 1.0, 0.25) if archetype == 0 else Color(1.0, 0.24, 0.14)
-	for node: Node in skeleton.find_children("*", "MeshInstance3D", true, false):
-		var mesh_inst := node as MeshInstance3D
-		if mesh_inst == null or mesh_inst.mesh == null:
-			continue
-		var is_skin := SKIN_NAMES.has(mesh_inst.name)
-		for idx: int in mesh_inst.mesh.get_surface_count():
-			var base_mat := mesh_inst.get_active_material(idx) as StandardMaterial3D
-			if base_mat == null:
-				continue
-			var mat := base_mat.duplicate() as StandardMaterial3D
-			var mat_name := base_mat.resource_name.to_lower()
-			if "eyewhite" in mat_name:
-				mat.albedo_color = Color(0.14, 0.04, 0.04)
-				mat.roughness = 0.35
-			elif "pupil" in mat_name:
-				mat.albedo_color = eye_glow
-				mat.emission_enabled = true
-				mat.emission = eye_glow
-				mat.emission_energy_multiplier = 2.6
-				mat.roughness = 0.2
-			elif is_skin or "skin" in mat_name:
-				mat.albedo_color = mat.albedo_color * skin_tint
-				mat.roughness = maxf(mat.roughness, 0.78)
-			elif not ("glass" in mat_name or "clear" in mat_name):
-				mat.albedo_color = mat.albedo_color * cloth_tint
-				mat.roughness = maxf(mat.roughness, 0.85)
-			mesh_inst.set_surface_override_material(idx, mat)

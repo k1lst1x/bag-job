@@ -27,8 +27,7 @@ Run `godot --headless --path . --script res://tests/weapon_wall_smoke.gd`
 to check all eight interactions and the rack reset in Test Room.
 
 In Auirel, pocket the $100 banknote beside the pistol stand. Aim at the street
-dealer and press E for a $20 joint or Shift+E for a $35 cigar. The prompt lists
-both prices. A successful handoff spends pocket cash and adds one item to Q.
+dealer and press E to open his menu with a $20 joint and a $35 cigar. A successful handoff spends pocket cash and adds one item to Q.
 Q lights the latest purchased type first, then uses the other type if that
 stock runs out. Continued taps operate the lit item. The existing F gestures
 remain available through Settings.

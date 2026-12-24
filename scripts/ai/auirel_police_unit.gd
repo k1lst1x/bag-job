@@ -350,7 +350,7 @@ func _board_step() -> void:
 		if officer.global_position.distance_to(exit) < 0.5:
 			officer.board(car, slot)
 		elif not officer.moving() or not officer.destination.is_equal_approx(exit):
-			officer.move_to(exit, &"Walk", 1.5)
+			officer.return_to_car(exit)
 	if not anyone_out and not car.visuals.doors_in_motion_or_open():
 		emergency.set_response(false)
 		state = State.PATROL

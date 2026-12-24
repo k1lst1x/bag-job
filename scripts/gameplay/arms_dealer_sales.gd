@@ -44,6 +44,8 @@ func shop_offers() -> Array[Dictionary]:
 
 func preview_shop_item(item: int) -> void:
 	_browsing = true
+	if shop_purchase_pending():
+		return # Reopening the menu must not redirect the piece being handed over.
 	shop_feedback = ""
 	if item >= Item.PISTOL:
 		_dealer.browse_case()
@@ -66,6 +68,10 @@ func shop_focus(item: int) -> Vector3:
 
 func owns_shop_item(actor: CharacterBody3D, item: int) -> bool:
 	return item >= Item.PISTOL and actor.owns_weapon(_weapon_kind(item))
+
+
+func shop_pending_item() -> int:
+	return _pending_item
 
 
 func shop_purchase_pending() -> bool:
@@ -120,7 +126,7 @@ func _physics_process(_delta: float) -> void:
 			_finish_sale("Sale cancelled")
 		elif time >= ArmsDealerAnimation.GRENADE_RELEASE_TIME:
 			var delivered: bool = _buyer.add_grenade(_pending_item, int(offer.price))
-			_finish_sale("%s added to slot 3" % offer.name if delivered else "Sale unavailable")
+			_finish_sale("%s added to slot 4" % offer.name if delivered else "Sale unavailable")
 	elif _dealer.grenade_preview_complete(_pending_item):
 		_handoff_started = _dealer.begin_grenade_handoff(_pending_item)
 		if _handoff_started:

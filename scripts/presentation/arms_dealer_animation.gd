@@ -73,15 +73,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super._ready()
-	var imported := preview_clips.duplicate()
-	preview_clips.clear()
-	for clip: StringName in PREVIEW_ORDER:
-		if imported.has(clip):
-			preview_clips.append(clip)
-	# Retain access to any extra clips supplied by a later version of the asset.
-	for clip: StringName in imported:
-		if not preview_clips.has(clip):
-			preview_clips.append(clip)
+	order_preview_clips(PREVIEW_ORDER)
 	_mount_coat_stock()
 
 
