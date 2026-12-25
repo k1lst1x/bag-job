@@ -3,6 +3,7 @@ extends SceneTree
 const CASES := {
 	"tennis_bracelet": {"round_diamond": 47},
 	"tennis_bracelet_emerald": {"emerald_emerald": 22, "round_diamond": 25},
+	"tennis_bracelet_ruby": {"round_diamond": 27, "round_ruby": 24},
 }
 var failures: Array[String] = []
 func _initialize() -> void:

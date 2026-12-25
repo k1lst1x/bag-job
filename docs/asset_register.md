@@ -89,3 +89,4 @@ Original models, editable Blender sources and shared gem optics supplied by [Sab
 | --- | --- | --- | --- | ---: |
 | [#48](https://github.com/k1lst1x/bag-job/issues/48) | `09_Tennis_Bracelet.zip` | [`tennis_bracelet`](../scenes/objects/bracelets/tennis_bracelet.tscn) | 61.416 × 4.774 × 52.360 | 52,198 |
 | [#49](https://github.com/k1lst1x/bag-job/issues/49) | `10_Tennis_Bracelet_Emerald.zip` | [`tennis_bracelet_emerald`](../scenes/objects/bracelets/tennis_bracelet_emerald.tscn) | 61.475 × 6.242 × 52.393 | 49,426 |
+| [#50](https://github.com/k1lst1x/bag-job/issues/50) | `11_Tennis_Bracelet_Ruby.zip` | [`tennis_bracelet_ruby`](../scenes/objects/bracelets/tennis_bracelet_ruby.tscn) | 61.428 × 4.474 × 52.248 | 56,846 |
