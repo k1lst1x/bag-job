@@ -128,3 +128,7 @@ Original models, editable Blender sources and shared gem optics supplied by [Sab
 | [#51](https://github.com/k1lst1x/bag-job/issues/51) | `12_Cuban_Bracelet.zip` | [`cuban_bracelet`](../scenes/objects/bracelets/cuban_bracelet.tscn) | 70.127 × 16.057 × 59.914 | 26,852 |
 | [#52](https://github.com/k1lst1x/bag-job/issues/52) | `13_Bangle_Twist.zip` | [`bangle_twist`](../scenes/objects/bracelets/bangle_twist.tscn) | 69.344 × 7.495 × 61.280 | 44,996 |
 | [#53](https://github.com/k1lst1x/bag-job/issues/53) | `14_Charm_Bracelet.zip` | [`charm_bracelet`](../scenes/objects/bracelets/charm_bracelet.tscn) | 74.940 × 27.655 × 61.575 | 32,680 |
+
+## Contributor-made mouth props
+
+Original decorative mouth props supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under the project’s MIT license. See [individual mouth prop records](assets/mouth_props/) for the original archives, scenes and verification. These assets do not add or modify the gameplay or animation system.
