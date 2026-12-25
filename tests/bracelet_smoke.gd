@@ -6,6 +6,7 @@ const CASES := {
 	"tennis_bracelet_ruby": {"round_diamond": 27, "round_ruby": 24},
 	"cuban_bracelet": {"round_diamond": 28},
 	"bangle_twist": {"round_diamond": 62},
+	"charm_bracelet": {"round_diamond": 16, "round_ruby": 4, "round_sapphire": 4},
 }
 var failures: Array[String] = []
 func _initialize() -> void:

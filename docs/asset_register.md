@@ -92,3 +92,4 @@ Original models, editable Blender sources and shared gem optics supplied by [Sab
 | [#50](https://github.com/k1lst1x/bag-job/issues/50) | `11_Tennis_Bracelet_Ruby.zip` | [`tennis_bracelet_ruby`](../scenes/objects/bracelets/tennis_bracelet_ruby.tscn) | 61.428 × 4.474 × 52.248 | 56,846 |
 | [#51](https://github.com/k1lst1x/bag-job/issues/51) | `12_Cuban_Bracelet.zip` | [`cuban_bracelet`](../scenes/objects/bracelets/cuban_bracelet.tscn) | 70.127 × 16.057 × 59.914 | 26,852 |
 | [#52](https://github.com/k1lst1x/bag-job/issues/52) | `13_Bangle_Twist.zip` | [`bangle_twist`](../scenes/objects/bracelets/bangle_twist.tscn) | 69.344 × 7.495 × 61.280 | 44,996 |
+| [#53](https://github.com/k1lst1x/bag-job/issues/53) | `14_Charm_Bracelet.zip` | [`charm_bracelet`](../scenes/objects/bracelets/charm_bracelet.tscn) | 74.940 × 27.655 × 61.575 | 32,680 |
