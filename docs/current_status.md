@@ -340,7 +340,7 @@ document assumes is present.
 - Known failing/timed-out baseline smoke tests (to fix in dedicated PRs):
   `greybox_smoke` (2 layout/plinth checks remaining after `TestPlayer` fix),
   `safe_carry_smoke` (uses legacy `player.tscn` without `DamageHitboxes`),
-  `player_body_actions_smoke` (Beretta 92FS mag grip), `safehouse_smoke` and
+  `safehouse_smoke` and
   `auirel_smoke` (headless load timeouts).
 - Steam behavior remains unverified on two real accounts/machines. The local
   Catalina fallback runtime cannot certify the Godot 4.7 GDExtension.
