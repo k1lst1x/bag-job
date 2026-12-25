@@ -57,6 +57,7 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
 ## Contributor-made decorative rings
 
 [The ring source register](assets/rings/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
+- [Zombie Reyes](assets/characters/zombie_reyes.md) — original police officer model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
 
 ## Verified open CC0 library
 
