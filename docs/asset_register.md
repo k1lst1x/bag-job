@@ -21,6 +21,7 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
 
 - Contributor-made jewelry displays — separate from the earlier jewelry stand below. The [display source register](assets/displays/) lists the archives, editable models and placement notes supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. These visual props do not add inventory, pickup or collision behavior.
 - [Mara: reusable character and garage preview](assets/characters/mara.md) — original `Mara_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, garage car and editable sources are preserved; the standalone gameplay demo is not installed.
+- [Zombie Joy](assets/characters/zombie_joy.md) — original night nurse model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
 
 - Jewelry display — six files supplied by the user on 2026-11-02 from
   `D:\New Folder\`, copied unchanged to `assets/models/jewelry/`: `stand.glb`,
