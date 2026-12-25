@@ -338,10 +338,7 @@ document assumes is present.
   `assets/audio/glass/README.md` for user-supplied jewelry, `brilliant.glb`,
   money props and `glass_break.mp3`.
 - Known failing/timed-out baseline smoke tests (to fix in dedicated PRs):
-  `greybox_smoke` (2 layout/plinth checks remaining after `TestPlayer` fix),
-  `safe_carry_smoke` (uses legacy `player.tscn` without `DamageHitboxes`),
-  `safehouse_smoke` and
-  `auirel_smoke` (headless load timeouts).
+  `safehouse_smoke` and `auirel_smoke` (headless load timeouts).
 - Steam behavior remains unverified on two real accounts/machines. The local
   Catalina fallback runtime cannot certify the Godot 4.7 GDExtension.
 
