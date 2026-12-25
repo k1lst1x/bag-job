@@ -39,6 +39,7 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
   Creator and license were not supplied; no third-party license is inferred.
 
 - [Contributor-made decorative watches: source and placement notes](assets/watches/) document the original assets contributed by [Sabdikay](https://github.com/Sabdikay) under BAG JOB’s MIT license. Their reusable scenes preserve visual movement without inventory or pickup logic.
+- [Sal: reusable character and street preview](assets/characters/sal.md) — original `Sal_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, cart and hot dog and editable sources are preserved; the standalone gameplay demo is not installed.
 
 - Money props — supplied by the user on 2026-11-09 in
   `Money_Props_Godot.zip`; copied unchanged to
