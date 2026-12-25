@@ -1,7 +1,8 @@
 # Cloning the repository
 
 The repository is roughly 690 MB because many binary art and audio assets are
-committed directly.
+committed directly. Newer models add about 750 MB through
+[Git LFS](git_lfs.md); install it before cloning.
 
 ## Full clone (for Godot and gameplay work)
 

@@ -20,7 +20,7 @@ two-machine playtests.
 ## Requirements
 
 - Godot 4.7.2 with the Forward+ renderer on desktop (see [ADR-002](docs/decisions/ADR-002-studio-rendering.md))
-- Git LFS before committing approved large binary art or audio
+- [Git LFS](docs/setup/git_lfs.md) for the newer models; GitHub Desktop includes it
 - Steam running for online sessions; separate accounts for multi-machine tests
 
 ## Run in Godot

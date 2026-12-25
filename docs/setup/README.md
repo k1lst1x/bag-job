@@ -4,8 +4,8 @@ Follow these guides in order for a clean local setup:
 
 1. [Cloning the repository](clone.md) — full clone, sparse docs-only clone, and
    branching workflow.
-2. [Git LFS and large assets](git_lfs.md) — current `.gitattributes` rules,
-   installing Git LFS, and recording asset licenses.
+2. [Git LFS and large assets](git_lfs.md) — which models need it,
+   installing it, and recording asset licenses.
 3. [Godot 4.7.2 installation and import](godot.md) — downloading the pinned
    editor, importing `project.godot`, and putting `godot` on `PATH`.
 4. [GodotSteam and Steam client](godotsteam.md) — vendored GDExtension details,

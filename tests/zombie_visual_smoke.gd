@@ -1,6 +1,8 @@
 extends SceneTree
 
-# Usage: godot --headless --script res://tests/zombie_visual_smoke.gd -- zombie_walter
+# Checks every fixture. Name one after -- to check it alone:
+# godot --headless --script res://tests/zombie_visual_smoke.gd -- zombie_walter
+const FIXTURES := "res://tests/fixtures/zombie_visuals/"
 var failures := 0
 
 
@@ -85,28 +87,35 @@ func check_animation(player: AnimationPlayer, skeleton: Skeleton3D, clips: Dicti
 
 
 func _run() -> void:
-	var args := OS.get_cmdline_user_args()
-	if args.size() != 1 or not args[0].is_valid_identifier():
-		printerr("Provide the character fixture name after --")
-		quit(1)
-		return
-	var path := "res://tests/fixtures/zombie_visuals/%s.json" % args[0]
-	if not FileAccess.file_exists(path):
-		printerr("No fixture: " + path)
-		quit(1)
+	var names := OS.get_cmdline_user_args()
+	if names.is_empty():
+		for file: String in DirAccess.get_files_at(FIXTURES):
+			if file.ends_with(".json"):
+				names.append(file.get_basename())
+	check(not names.is_empty(), "No zombie fixtures")
+	for slug: String in names:
+		var before := failures
+		_check_zombie(slug)
+		print("%s visual: %d failure(s)" % [slug, failures - before])
+	quit(1 if failures else 0)
+
+
+func _check_zombie(slug: String) -> void:
+	var path := FIXTURES + slug + ".json"
+	check(slug.is_valid_identifier() and FileAccess.file_exists(path), "No fixture: " + slug)
+	if not slug.is_valid_identifier() or not FileAccess.file_exists(path):
 		return
 	var expected: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var packed := load("res://" + String(expected.scene)) as PackedScene
-	if not packed:
-		quit(1)
+	check(packed != null, "Missing scene: " + slug)
+	if packed == null:
 		return
 	var scene := packed.instantiate() as Node3D
 	root.add_child(scene)
 	var model := scene.get_node_or_null("Model") as Node3D
-	if not model:
-		printerr("Missing Model")
+	check(model != null, "Missing Model: " + slug)
+	if model == null:
 		scene.free()
-		quit(1)
 		return
 	check(scene.transform.is_equal_approx(Transform3D.IDENTITY) and model.transform.is_equal_approx(Transform3D.IDENTITY), "Unexpected root transform")
 	var rigs := model.find_children("*", "Skeleton3D", true, false)
@@ -120,5 +129,3 @@ func _run() -> void:
 		check_geometry(model, skeleton, expected)
 		check_animation(players[0], skeleton, expected.clips)
 	scene.free()
-	print("%s visual: %d failure(s)" % [args[0], failures])
-	quit(1 if failures else 0)

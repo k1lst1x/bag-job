@@ -34,6 +34,12 @@ Desktop rendering uses **Forward+** ([ADR-002](../decisions/ADR-002-studio-rende
 which requires stronger graphics hardware than Compatibility. On lower-end
 GPUs, **Mobile** and **Compatibility** remain reduced-feature rendering options.
 
+## `Error parsing .gltf JSON data` during import
+
+The model was checked out without Git LFS. See
+[Models fail to import](git_lfs.md#models-fail-to-import), and do not commit the
+changed `.import` files.
+
 ## Stale or broken import cache
 
 `.godot/` is a local generated cache. If scenes or resources fail to load after

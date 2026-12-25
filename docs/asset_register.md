@@ -2,13 +2,7 @@
 
 Nothing in the shortlist is approved for production merely by appearing here. Downloads are evaluated locally under `.asset-evaluation/`, which is intentionally ignored by Git.
 
-## Contributor-made decorative earrings
-
-[The earring source register](assets/earrings/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
-
 ## User-supplied preview assets
-
-- [Zombie Walter](assets/characters/zombie_walter.md) — original office worker model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
 
 - Necklaces — four files supplied by the user on 2026-11-03 from
   `D:\New Folder\`, copied unchanged to `assets/models/jewelry/necklaces/`:
@@ -18,10 +12,6 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
   20-triangle `Cutter` helper and calibrate the display scale and seating.
   Creator and license were not supplied; no third-party license is inferred.
   See `docs/NECKLACE_DISPLAY.md` for placement and verification.
-
-- Contributor-made jewelry displays — separate from the earlier jewelry stand below. The [display source register](assets/displays/) lists the archives, editable models and placement notes supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. These visual props do not add inventory, pickup or collision behavior.
-- [Mara: reusable character and garage preview](assets/characters/mara.md) — original `Mara_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, garage car and editable sources are preserved; the standalone gameplay demo is not installed.
-- [Zombie Joy](assets/characters/zombie_joy.md) — original night nurse model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
 
 - Jewelry display — six files supplied by the user on 2026-11-02 from
   `D:\New Folder\`, copied unchanged to `assets/models/jewelry/`: `stand.glb`,
@@ -33,8 +23,6 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
   scenes. Creator and license were not supplied; no third-party license is
   inferred. See `docs/JEWELRY_STAND.md` for geometry and verification.
 
-- [Zombie Gus](assets/characters/zombie_gus.md) — original construction worker model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
-
 - `brilliant.glb` — updated by the user on 2026-11-08 from
   `D:\New Folder\brilliant.glb`; copied unchanged to
   `assets/models/loot/brilliant.glb` for the F5 greybox preview.
@@ -43,10 +31,6 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
   the in-game scale.
   Creator and license were not supplied; no third-party license is inferred.
 
-- [Contributor-made decorative watches: source and placement notes](assets/watches/) document the original assets contributed by [Sabdikay](https://github.com/Sabdikay) under BAG JOB’s MIT license. Their reusable scenes preserve visual movement without inventory or pickup logic.
-- [Sal: reusable character and street preview](assets/characters/sal.md) — original `Sal_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, cart and hot dog and editable sources are preserved; the standalone gameplay demo is not installed.
-- [Zombie Digger](assets/characters/zombie_digger.md) — original ground-dweller model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
-
 - Money props — supplied by the user on 2026-11-09 in
   `Money_Props_Godot.zip`; copied unchanged to
   `assets/models/loot/money/`: `money_bag.glb`, `banknote_stack.glb`, and
@@ -54,10 +38,56 @@ Nothing in the shortlist is approved for production merely by appearing here. Do
   embedded materials, and Godot-ready origins. Creator and license were not
   supplied; no third-party license is inferred.
 
-## Contributor-made decorative rings
+## Contributor-made assets
+
+- Contributor-made jewelry displays — separate from the earlier jewelry stand above. The [display source register](assets/displays/) lists the archives, editable models and placement notes supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. These visual props do not add inventory, pickup or collision behavior.
+- [Contributor-made decorative watches: source and placement notes](assets/watches/) document the original assets contributed by [Sabdikay](https://github.com/Sabdikay) under BAG JOB’s MIT license. Their reusable scenes preserve visual movement without inventory or pickup logic.
+- [Mara: reusable character and garage preview](assets/characters/mara.md) — original `Mara_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, garage car and editable sources are preserved; the standalone gameplay demo is not installed.
+- [Sal: reusable character and street preview](assets/characters/sal.md) — original `Sal_Godot.zip`, supplied by [Sabdikay](https://github.com/Sabdikay) under the project’s MIT license. The model, cart and hot dog and editable sources are preserved; the standalone gameplay demo is not installed.
+- [Zombie Digger](assets/characters/zombie_digger.md) — original ground-dweller model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+- [Zombie Gus](assets/characters/zombie_gus.md) — original construction worker model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+- [Zombie Joy](assets/characters/zombie_joy.md) — original night nurse model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+- [Zombie Reyes](assets/characters/zombie_reyes.md) — original police officer model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+- [Zombie Walter](assets/characters/zombie_walter.md) — original office worker model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+
+### Contributor-made decorative bracelets
+
+Original models, editable Blender sources and shared gem optics supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion in BAG JOB under the project’s MIT license. The GLBs and Blender sources are unchanged. The reusable scenes retain the stone cuts, metal materials and reflection map, but omit the standalone showcase’s prices, pickups and collision logic. The source directory is excluded from Godot import.
+
+| Issue | Source archive | Scene | Dimensions X × Y × Z (mm) | Triangles in GLB |
+| --- | --- | --- | --- | ---: |
+| [#48](https://github.com/k1lst1x/bag-job/issues/48) | `09_Tennis_Bracelet.zip` | [`tennis_bracelet`](../scenes/objects/bracelets/tennis_bracelet.tscn) | 61.416 × 4.774 × 52.360 | 52,198 |
+| [#49](https://github.com/k1lst1x/bag-job/issues/49) | `10_Tennis_Bracelet_Emerald.zip` | [`tennis_bracelet_emerald`](../scenes/objects/bracelets/tennis_bracelet_emerald.tscn) | 61.475 × 6.242 × 52.393 | 49,426 |
+| [#50](https://github.com/k1lst1x/bag-job/issues/50) | `11_Tennis_Bracelet_Ruby.zip` | [`tennis_bracelet_ruby`](../scenes/objects/bracelets/tennis_bracelet_ruby.tscn) | 61.428 × 4.474 × 52.248 | 56,846 |
+| [#51](https://github.com/k1lst1x/bag-job/issues/51) | `12_Cuban_Bracelet.zip` | [`cuban_bracelet`](../scenes/objects/bracelets/cuban_bracelet.tscn) | 70.127 × 16.057 × 59.914 | 26,852 |
+| [#52](https://github.com/k1lst1x/bag-job/issues/52) | `13_Bangle_Twist.zip` | [`bangle_twist`](../scenes/objects/bracelets/bangle_twist.tscn) | 69.344 × 7.495 × 61.280 | 44,996 |
+| [#53](https://github.com/k1lst1x/bag-job/issues/53) | `14_Charm_Bracelet.zip` | [`charm_bracelet`](../scenes/objects/bracelets/charm_bracelet.tscn) | 74.940 × 27.655 × 61.575 | 32,680 |
+
+### Contributor-made decorative necklaces
+
+[The necklace source register](assets/necklaces/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
+
+### Contributor-made decorative rings
 
 [The ring source register](assets/rings/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
-- [Zombie Reyes](assets/characters/zombie_reyes.md) — original police officer model and editable Blender source from Sabdikay, contributed under the project’s MIT license.
+
+### Contributor-made decorative earrings
+
+[The earring source register](assets/earrings/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
+
+### Diamond stud earrings
+
+[Issue #67](https://github.com/k1lst1x/bag-job/issues/67): original asset supplied by [Sabdikay](https://github.com/Sabdikay) in `28_Earrings_Studs.zip` under BAG JOB’s MIT license. The [reusable display scene](../scenes/objects/earrings/earrings_studs.tscn) uses the [unmodified GLB](../assets/models/jewelry/earrings/collection/earrings_studs.glb) and retains the [editable Blender source](../assets/models/jewelry/earrings/collection/source/earrings_studs.blend) outside the import pipeline.
+
+The pair measures **24.795 × 6.600 × 14.629 mm** (X × Y × Z) with 4,300 triangles including both stones. The round diamonds sit 18 mm apart in polished white metal. The authored origin is centered between the stones in X at the base plane in Y; the scene does not recenter the mesh, add collisions or implement pickup behavior.
+
+### Contributor-made decorative trinkets
+
+[The trinket source register](assets/trinkets/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
+
+### Contributor-made mouth props
+
+Original decorative mouth props supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under the project’s MIT license. See [individual mouth prop records](assets/mouth_props/) for the original archives, scenes and verification. These assets do not add or modify the gameplay or animation system.
 
 ## Verified open CC0 library
 
@@ -83,10 +113,6 @@ See `docs/open_asset_catalog.md` for the larger CC0 ecosystem and the recommende
 | [Low Poly Bank & Heist Pack](https://akochan-lu.itch.io/low-poly-bank-heist-pack-50) | Heist prop coverage | GLB, FBX, OBJ | Royalty-free commercial license | See pack terms | Paid candidate; do not purchase yet |
 | [Low Poly Industrial Pack](https://akochan-lu.itch.io/low-poly-industrial-pack-60) | Industrial prop coverage | GLB, FBX, OBJ | Royalty-free commercial license | See pack terms | Paid candidate; do not purchase yet |
 
-## Contributor-made decorative trinkets
-
-[The trinket source register](assets/trinkets/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
-
 ## Approval checklist
 
 - License permits commercial shipped games and the license text is archived with the source.
@@ -99,36 +125,9 @@ See `docs/open_asset_catalog.md` for the larger CC0 ecosystem and the recommende
 - Signature gameplay objects remain custom rather than recognizable stock assets.
 - The license permits the chosen repository visibility; otherwise source files stay outside Git and each teammate downloads their own licensed copy.
 
-## Diamond stud earrings
-
-[Issue #67](https://github.com/k1lst1x/bag-job/issues/67): original asset supplied by [Sabdikay](https://github.com/Sabdikay) in `28_Earrings_Studs.zip` under BAG JOB’s MIT license. The [reusable display scene](../scenes/objects/earrings/earrings_studs.tscn) uses the [unmodified GLB](../assets/models/jewelry/earrings/collection/earrings_studs.glb) and retains the [editable Blender source](../assets/models/jewelry/earrings/collection/source/earrings_studs.blend) outside the import pipeline.
-
-The pair measures **24.795 × 6.600 × 14.629 mm** (X × Y × Z) with 4,300 triangles including both stones. The round diamonds sit 18 mm apart in polished white metal. The authored origin is centered between the stones in X at the base plane in Y; the scene does not recenter the mesh, add collisions or implement pickup behavior.
-
 ## Attribution draft
 
 If approved and shipped:
 
 - `PSX People Free by heyheythere — https://heyheythere.itch.io/psx-people-free — CC BY 4.0`
 - `PSX Factory Kit Free by heyheythere — https://heyheythere.itch.io/psx-factory-kit-free — CC BY 4.0`
-
-## Contributor-made decorative necklaces
-
-[The necklace source register](assets/necklaces/) records the original ZIP, editable source, import units and placement for each scene. These assets are original work supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under BAG JOB’s MIT license. They are display props, without pickup, collision or pricing logic.
-
-## Contributor-made decorative bracelets
-
-Original models, editable Blender sources and shared gem optics supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion in BAG JOB under the project’s MIT license. The GLBs and Blender sources are unchanged. The reusable scenes retain the stone cuts, metal materials and reflection map, but omit the standalone showcase’s prices, pickups and collision logic. The source directory is excluded from Godot import.
-
-| Issue | Source archive | Scene | Dimensions X × Y × Z (mm) | Triangles in GLB |
-| --- | --- | --- | --- | ---: |
-| [#48](https://github.com/k1lst1x/bag-job/issues/48) | `09_Tennis_Bracelet.zip` | [`tennis_bracelet`](../scenes/objects/bracelets/tennis_bracelet.tscn) | 61.416 × 4.774 × 52.360 | 52,198 |
-| [#49](https://github.com/k1lst1x/bag-job/issues/49) | `10_Tennis_Bracelet_Emerald.zip` | [`tennis_bracelet_emerald`](../scenes/objects/bracelets/tennis_bracelet_emerald.tscn) | 61.475 × 6.242 × 52.393 | 49,426 |
-| [#50](https://github.com/k1lst1x/bag-job/issues/50) | `11_Tennis_Bracelet_Ruby.zip` | [`tennis_bracelet_ruby`](../scenes/objects/bracelets/tennis_bracelet_ruby.tscn) | 61.428 × 4.474 × 52.248 | 56,846 |
-| [#51](https://github.com/k1lst1x/bag-job/issues/51) | `12_Cuban_Bracelet.zip` | [`cuban_bracelet`](../scenes/objects/bracelets/cuban_bracelet.tscn) | 70.127 × 16.057 × 59.914 | 26,852 |
-| [#52](https://github.com/k1lst1x/bag-job/issues/52) | `13_Bangle_Twist.zip` | [`bangle_twist`](../scenes/objects/bracelets/bangle_twist.tscn) | 69.344 × 7.495 × 61.280 | 44,996 |
-| [#53](https://github.com/k1lst1x/bag-job/issues/53) | `14_Charm_Bracelet.zip` | [`charm_bracelet`](../scenes/objects/bracelets/charm_bracelet.tscn) | 74.940 × 27.655 × 61.575 | 32,680 |
-
-## Contributor-made mouth props
-
-Original decorative mouth props supplied by [Sabdikay](https://github.com/Sabdikay) for inclusion under the project’s MIT license. See [individual mouth prop records](assets/mouth_props/) for the original archives, scenes and verification. These assets do not add or modify the gameplay or animation system.

@@ -224,6 +224,9 @@ document assumes is present.
   and players reset while the network session and personal settings remain.
   Only the host can restart online. See `ROUND_RESTART.md` for tests and limits.
 - Jewelry and necklace displays provide presentation-only randomized props.
+- 70 contributor-made models are available as reusable scenes: jewelry, watches,
+  displays, mouth props, Mara, Sal, and five zombies. No level uses them yet.
+  They are listed in `asset_register.md` and need [Git LFS](setup/git_lfs.md).
 - Auirel windows, cases and front-door glazing play the user-supplied spatial
   glass-break sound through the SFX bus when they shatter.
 - Auirel is a separate offline walkthrough reached from the startup menu or

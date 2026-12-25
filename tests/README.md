@@ -112,6 +112,30 @@ for local setup.
 - `safehouse_smoke.gd`
 - `zombie_mode_smoke.gd`
 
+## Decorative Assets
+
+These need the models from [Git LFS](../docs/setup/git_lfs.md).
+
+- `bracelet_smoke.gd`
+- `character_asset_smoke.gd`
+- `decorative_assets_smoke.gd`
+- `diamond_studs_smoke.gd`
+- `display_smoke.gd`
+- `earring_smoke.gd`
+- `match_black_smoke.gd`
+- `match_burnt_smoke.gd`
+- `match_cedar_long_smoke.gd`
+- `match_red_smoke.gd`
+- `match_strike_anywhere_smoke.gd`
+- `matchbox_smoke.gd`
+- `mouth_collection_wrapped_prop_smoke.gd`
+- `necklace_smoke.gd`
+- `ring_smoke.gd`
+- `toothpick_scene_smoke.gd`
+- `trinket_smoke.gd`
+- `watch_smoke.gd`
+- `zombie_visual_smoke.gd`
+
 ## Lighting & Visuals
 
 - `game_lighting_smoke.gd`
