@@ -19,6 +19,15 @@ var necklaces: int = 0
 var _shadowed_interior_lights: Array[Light3D] = []
 
 
+func _enter_tree() -> void:
+	# Two dozen detailed characters arrive at once; PoliceDispatch brings the last.
+	HumanoidMeshProfile.background = multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+
+
+func _exit_tree() -> void:
+	HumanoidMeshProfile.cancel_all()
+
+
 func _ready() -> void:
 	_world_collision.set_meta(&"bullet_impact_visual_root", $Architecture)
 	ImpactSurface.prepare($Architecture)

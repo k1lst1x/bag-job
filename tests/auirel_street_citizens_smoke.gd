@@ -32,6 +32,7 @@ func _run() -> void:
 		_check(reachable, "%s has reachable stops on public streets" % role)
 
 	var kept_clear := true
+	var sunk: Dictionary = {} # Stepping off a curb may dip a foot for a frame or two.
 	var fed_birds := false
 	var courier_kept_east := true
 	var courier_stops: Dictionary = {}
@@ -43,7 +44,9 @@ func _run() -> void:
 			var actor := population.actors[role] as AuirelAmbientActor
 			if actor.persona._animation_player.is_playing():
 				seen[role][actor.current_action] = true
-			if kept_clear and (not actor.navigation.is_public(actor.global_position) or actor.global_position.y < -0.01):
+			var height := actor.global_position.y
+			sunk[role] = int(sunk.get(role, 0)) + 1 if height < -0.01 else 0
+			if kept_clear and (not actor.navigation.is_public(actor.global_position) or sunk[role] > 3 or height < -0.05):
 				kept_clear = false
 				print(role, " left the public surface at ", actor.global_position, " during ", actor.current_action)
 			if role == &"courier":

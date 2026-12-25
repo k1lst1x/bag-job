@@ -16,6 +16,7 @@ var faces: PackedVector3Array
 func _ready() -> void:
 	reset()
 	var controller := get_parent().get_node("DamageHitboxes") as HumanoidHitboxController
+	controller.finish_surfaces()
 	chest = controller.get_hitbox_by_part("upper_torso")
 	var shape := chest.get_node("Shape") as CollisionShape3D
 	var bounds := shape.shape.get_debug_mesh().get_aabb()

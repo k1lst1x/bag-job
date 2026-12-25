@@ -63,6 +63,13 @@ func _run() -> void:
 		"Travel loads the playable district")
 	_check(population.ready_to_live and population.actors.size() == 18 and dispatch.units.size() == 2,
 		"All ambient NPCs and both patrols are ready when loading closes")
+	var hittable := 0
+	for controller: HumanoidHitboxController in get_nodes_in_group("humanoid_hit_surfaces"):
+		if not controller._surfaces_pending and controller._hitboxes.any(func(hitbox: DamageHitbox) -> bool:
+				return (hitbox.get_node("Shape") as CollisionShape3D).shape.has_meta("hit_surface")):
+			hittable += 1
+	_check(hittable >= 24 and not HumanoidMeshProfile.background,
+		"Everyone's hit surfaces are prepared when loading closes (%d)" % hittable)
 	var player := level.get_node("TestPlayer") as CharacterBody3D
 	player.set_physics_process(false)
 	await _frames(3)

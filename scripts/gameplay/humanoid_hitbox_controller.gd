@@ -14,6 +14,7 @@ var _bone_indices: Dictionary = {} # DamageHitbox -> int
 var _rendered_bone_poses: Array[Transform3D] = []
 var _posed_vertices: Dictionary[int, Dictionary] = {}
 var _posed_bounds: Dictionary[Shape3D, Array] = {}
+var _surfaces_pending := false
 var _wound_pool: Array[MeshInstance3D] = []
 var _wound_anchors: Dictionary[MeshInstance3D, Dictionary] = {}
 static var _wound_material: ShaderMaterial
@@ -57,17 +58,35 @@ func bind_skeleton(skeleton: Skeleton3D) -> void:
 	_posed_vertices.clear()
 	_posed_bounds.clear()
 	_refresh_hitboxes()
-	var profile: Dictionary = HumanoidMeshProfile.build(_skeleton, _hitboxes) if _skeleton != null else {}
+	_surfaces_pending = false
+	if _skeleton != null:
+		var profile := HumanoidMeshProfile.build(_skeleton, _hitboxes, _on_surfaces_ready.bind(_skeleton))
+		_surfaces_pending = profile.is_empty() and HumanoidMeshProfile.background
+		_apply_surfaces(profile)
+		_skeleton.skeleton_updated.connect(_update_rendered_pose)
+	if not physics_areas_enabled:
+		set_physics_areas_enabled(false)
+	sync_hitboxes()
+
+
+func _apply_surfaces(profile: Dictionary) -> void:
 	for hitbox: DamageHitbox in _hitboxes:
 		if profile.has(hitbox.bone_name):
 			var shape := hitbox.get_node("Shape") as CollisionShape3D
 			shape.transform = Transform3D.IDENTITY
 			shape.shape = profile[hitbox.bone_name]
-	if _skeleton != null:
-		_skeleton.skeleton_updated.connect(_update_rendered_pose)
-	if not physics_areas_enabled:
-		set_physics_areas_enabled(false)
-	sync_hitboxes()
+
+
+func _on_surfaces_ready(profile: Dictionary, skeleton: Skeleton3D) -> void:
+	if _surfaces_pending and skeleton == _skeleton:
+		_surfaces_pending = false
+		_apply_surfaces(profile)
+
+
+## A level may still be preparing its cast in the background.
+func finish_surfaces() -> void:
+	if _surfaces_pending:
+		HumanoidMeshProfile.finish_all()
 
 
 func set_physics_areas_enabled(enabled: bool) -> void:
@@ -379,6 +398,7 @@ func is_clear_of(from: Vector3, to: Vector3) -> bool:
 func intersect_shot(from: Vector3, to: Vector3, include_armor: bool = true) -> Dictionary:
 	if not active or not _has_live_skeleton():
 		return {}
+	finish_surfaces()
 	var ragdoll := get_parent().get_node_or_null("Ragdoll") as HumanoidRagdoll
 	var use_posed_skin := ragdoll != null and ragdoll.is_active() and not _rendered_bone_poses.is_empty()
 	var nearest: Dictionary = {}

@@ -337,6 +337,8 @@ document assumes is present.
 - Unverified licenses remain noted in `docs/asset_register.md` and
   `assets/audio/glass/README.md` for user-supplied jewelry, `brilliant.glb`,
   money props and `glass_break.mp3`.
+- Auirel prepares its cast's hit surfaces on worker threads behind the loading
+  screen (`HumanoidMeshProfile.background`). Other scenes build them directly.
 - `safehouse_smoke` and `auirel_smoke` pass in about 70–90 s when run without
   `--fixed-fps`. With it, their time limits expire while the level is loading.
 - Steam behavior remains unverified on two real accounts/machines. The local
