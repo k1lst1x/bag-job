@@ -6,7 +6,11 @@ and the Heist Robber both sit in the sedan and steer. The green sedan is driven
 by an office worker who follows a district loop and yields to obstacles in the
 lane. After about 3 seconds behind a standing car he drives around it on the
 oncoming side, if the road is straight, nobody is on a crossing, and no other
-car can get there in time (`street_car_passing.gd`). Police cars do not pass.
+car can get there in time (`street_car_passing.gd`). If the car stands right at
+his bumper he backs up first. Police cars do the same, and on a call they wait
+only about 1 second. A car left across one lane can be passed; one across the
+middle of the street closes it. A crew on a call that has stood for 10 seconds
+gets out and continues on foot.
 The police sedan and SUV can be driven after their crews leave and the
 cars stop. Their registrations are AU 901 and AU 902.
 
@@ -85,6 +89,7 @@ godot --headless --fixed-fps 60 --path . --script res://tests/auirel_vehicle_smo
 godot --headless --fixed-fps 60 --path . --script res://tests/auirel_vehicle_damage_smoke.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/street_car_handling_smoke.gd
 godot --headless --fixed-fps 60 --path . --script res://tests/street_car_passing_smoke.gd
+godot --headless --fixed-fps 60 --path . --script res://tests/police_passing_smoke.gd
 ```
 
 The driving test covers a full traffic lap, stopping for an obstacle, paint isolation,
@@ -94,4 +99,6 @@ The damage test covers both bags, civilian and police windshield hits, player
 entry into cleared cruisers, the wide mirror faces, tire contact, engine
 failure, ground-level recovery from a collision, and live frags inside and
 beside cars with civilian and police occupants. The passing test blocks the lane
-in three places, then checks that traffic waits while the oncoming side is taken.
+in three places and at the bumper, then checks that traffic waits while the
+oncoming side is taken. The police passing test does this with both cruisers, on
+patrol and on a call, together, and with the street closed.

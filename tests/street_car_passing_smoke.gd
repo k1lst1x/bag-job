@@ -42,6 +42,7 @@ func _run() -> void:
 	await _check_pass(44.0, "eastbound on the main street")
 	await _check_pass(112.0, "on the avenue")
 	await _check_pass(215.0, "westbound on the main street")
+	await _check_pass(44.0, "left at its bumper", 5.4)
 	await _check_waits()
 	print("Street car passing smoke: %d failure(s)" % _failures)
 	quit(mini(_failures, 1))
@@ -53,15 +54,15 @@ func _place(vehicle: StreetCar, distance: float) -> void:
 	vehicle.place_on_road(Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.z)), point + Vector3.UP * 0.055))
 
 
-func _set_up(blocked_at: float) -> void:
+func _set_up(blocked_at: float, approach: float = APPROACH) -> void:
 	_place(_parked, blocked_at)
-	_place(_car, blocked_at - APPROACH)
-	_lane._progress = blocked_at - APPROACH
+	_place(_car, blocked_at - approach)
+	_lane._progress = blocked_at - approach
 	_lane._passing = StreetCarPassing.new()
 
 
-func _check_pass(blocked_at: float, label: String) -> void:
-	_set_up(blocked_at)
+func _check_pass(blocked_at: float, label: String, approach: float = APPROACH) -> void:
+	_set_up(blocked_at, approach)
 	var parked_from := _parked.global_position
 	var health := _car.damage.health
 	var frames := 0

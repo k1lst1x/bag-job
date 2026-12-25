@@ -37,6 +37,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_progress = _passing.track(car, self, _progress)
 	_passing.update(car, self, _progress, delta)
+	if _passing.backing:
+		_passing.back_up(car)
+		return
 	var room := minf(StreetCrossings.room_to_stop(car, self, _progress), _passing.room)
 	drive_lane(car, self, _progress, minf(CRUISE_SPEED, _passing.pace), _obstacle, room, _passing.shift)
 

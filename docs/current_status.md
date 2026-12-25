@@ -259,7 +259,8 @@ document assumes is present.
   guards warn first. Characters have varied greetings and passing small talk.
 - Six uniformed officers travel in a patrol sedan and SUV. Nearby gunfire
   can prompt a security radio call. Both cruisers approach in formation with
-  lights and sirens, then their crews continue on foot. Empty police cars
+  lights and sirens, then their crews continue on foot. They drive around cars
+  left in their lane; a crew held up by a closed street gets out there. Empty police cars
   can be driven. Cars carry two rear-seat duffels, have breakable glass, and
   take body damage. Vehicle impacts can cause injury and a physical tumble.
 - **Safehouse** (`scenes/levels/safehouse.tscn`, offline) is reachable from
