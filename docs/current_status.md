@@ -337,8 +337,8 @@ document assumes is present.
 - Unverified licenses remain noted in `docs/asset_register.md` and
   `assets/audio/glass/README.md` for user-supplied jewelry, `brilliant.glb`,
   money props and `glass_break.mp3`.
-- Known failing/timed-out baseline smoke tests (to fix in dedicated PRs):
-  `safehouse_smoke` and `auirel_smoke` (headless load timeouts).
+- `safehouse_smoke` and `auirel_smoke` pass in about 70–90 s when run without
+  `--fixed-fps`. With it, their time limits expire while the level is loading.
 - Steam behavior remains unverified on two real accounts/machines. The local
   Catalina fallback runtime cannot certify the Godot 4.7 GDExtension.
 

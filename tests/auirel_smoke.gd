@@ -1,5 +1,6 @@
 extends SceneTree
 ## Run with Godot --headless --path . --script res://tests/auirel_smoke.gd
+## Do not add --fixed-fps: its game clock outruns the background level load and trips the time limit.
 
 const TEST_ROOM := "res://scenes/greybox_test_room.tscn"
 const AUIREL := "res://scenes/levels/auirel.tscn"
