@@ -3,6 +3,7 @@ extends Node3D
 const DUFFEL_SCENE := preload("res://scenes/objects/jewelry_duffel.tscn")
 const ImpactSurface := preload("res://scripts/presentation/bullet_impact_surface.gd")
 const SPAWN_CLEARANCE := 0.065
+const BAG_REACH := 2.6
 const SHADOW_DISTANCE_BY_QUALITY := [0.0, 45.0, 75.0, 126.0]
 
 @onready var _furniture: AuirelFurnitureLayout = $Furniture
@@ -18,9 +19,20 @@ var necklaces: int = 0
 var _shadowed_interior_lights: Array[Light3D] = []
 
 
+func _enter_tree() -> void:
+	# Two dozen detailed characters arrive at once; PoliceDispatch brings the last.
+	HumanoidMeshProfile.background = multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+
+
+func _exit_tree() -> void:
+	HumanoidMeshProfile.cancel_all()
+
+
 func _ready() -> void:
 	_world_collision.set_meta(&"bullet_impact_visual_root", $Architecture)
 	ImpactSurface.prepare($Architecture)
+	CitySurfaces.dress($Architecture)
+	CitySurfaces.dress($OuterBlocks)
 	_furniture.jewelry_collection_requested.connect(_collect_jewelry)
 	_update_tally()
 	_world_environment.environment = _world_environment.environment.duplicate()
@@ -52,7 +64,10 @@ func _apply_graphics_settings() -> void:
 
 func _collect_jewelry(pickup: AuirelJewelryPickup, actor: CharacterBody3D) -> void:
 	if pickup.kind == &"ring":
-		if not _spawn_duffel(pickup, actor):
+		var bag := _open_duffel(pickup.quantity, actor)
+		if bag != null:
+			bag.ring_count += pickup.quantity
+		elif not _spawn_duffel(pickup, actor):
 			if actor.has_method("show_interaction_message"):
 				actor.show_interaction_message("Освободи место на полу для сумки")
 			return
@@ -61,6 +76,24 @@ func _collect_jewelry(pickup: AuirelJewelryPickup, actor: CharacterBody3D) -> vo
 		necklaces += pickup.quantity
 	pickup.take()
 	_update_tally()
+
+
+## The bag on the player's back comes first, then the nearest one on the floor.
+func _open_duffel(quantity: int, actor: CharacterBody3D) -> JewelryDuffel:
+	var carrier := actor.get_node_or_null("Camera3D/LootCarrier") as LootCarrier
+	if carrier != null and carrier.worn_duffel != null and carrier.worn_duffel.can_fit(quantity):
+		return carrier.worn_duffel
+	var nearest: JewelryDuffel
+	var reach := BAG_REACH
+	for child: Node in _bags.get_children():
+		var bag := child as JewelryDuffel
+		if bag == null or not bag.is_loose() or not bag.can_fit(quantity):
+			continue
+		var distance := bag.global_position.distance_to(actor.global_position)
+		if distance <= reach:
+			nearest = bag
+			reach = distance
+	return nearest
 
 
 func _spawn_duffel(pickup: AuirelJewelryPickup, actor: CharacterBody3D) -> bool:

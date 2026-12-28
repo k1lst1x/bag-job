@@ -1,5 +1,6 @@
 extends SceneTree
 ## godot --headless --path . --script res://tests/safehouse_smoke.gd
+## Do not add --fixed-fps: its game clock outruns the background level load and trips the time limit.
 
 const SAFEHOUSE := "res://scenes/levels/safehouse.tscn"
 const AUIREL := "res://scenes/levels/auirel.tscn"

@@ -24,6 +24,14 @@ func has_space() -> bool:
 	return not is_instance_valid(_bags[0]) or not is_instance_valid(_bags[1])
 
 
+func stowed_rings() -> int:
+	var total := 0
+	for bag: JewelryDuffel in _bags:
+		if is_instance_valid(bag):
+			total += bag.ring_count
+	return total
+
+
 func prompt(carrier: LootCarrier, slot: int) -> String:
 	if carrier == null:
 		return ""

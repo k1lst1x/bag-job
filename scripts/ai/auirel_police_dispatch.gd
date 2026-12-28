@@ -49,6 +49,9 @@ func _ready() -> void:
 	for officer: AuirelPoliceOfficer in officers:
 		officer.set_squadmates(officers)
 	_population.gunfire_reported.connect(report)
+	# The whole cast is here. Wait without letting the street run half-prepared.
+	HumanoidMeshProfile.finish_all()
+	HumanoidMeshProfile.background = false
 
 
 func report(point: Vector3, suspect: CharacterBody3D) -> void:

@@ -25,6 +25,45 @@ func _finish() -> void:
 		quit(1)
 
 
+## Levels with a large cast prepare hit surfaces on worker threads.
+func _check_background_surfaces(world: Node3D) -> void:
+	var packed := load("res://scenes/characters/officer.tscn") as PackedScene
+	var direct := packed.instantiate() as Node3D
+	world.add_child(direct)
+	await physics_frame
+	var expected := direct.get_node("DamageHitboxes") as HumanoidHitboxController
+	HumanoidMeshProfile._cache.clear()
+	HumanoidMeshProfile.background = true
+	var early := packed.instantiate() as Node3D
+	world.add_child(early)
+	var twin := packed.instantiate() as Node3D
+	world.add_child(twin)
+	_check(HumanoidMeshProfile._jobs.size() == 1, "Identical characters share one background job")
+	var controller := early.get_node("DamageHitboxes") as HumanoidHitboxController
+	var chest := early.global_position + Vector3.UP * 1.25
+	var hit := controller.intersect_shot(chest + Vector3.BACK * 2.0, chest + Vector3.FORWARD * 2.0)
+	_check(hit.has("face_index"), "A shot during preparation waits for the real surface")
+	_check(HumanoidMeshProfile._jobs.is_empty(), "The early shot finished the preparation")
+	for other: HumanoidHitboxController in [controller, twin.get_node("DamageHitboxes")]:
+		var same := true
+		for index: int in expected._hitboxes.size():
+			var wanted := (expected._hitboxes[index].get_node("Shape") as CollisionShape3D).shape
+			var shape := (other._hitboxes[index].get_node("Shape") as CollisionShape3D).shape
+			same = same and (shape as ConvexPolygonShape3D).points == (wanted as ConvexPolygonShape3D).points \
+				and shape.get_meta("hit_faces") == wanted.get_meta("hit_faces")
+		_check(same, "Background surfaces equal the ones built directly")
+	HumanoidMeshProfile._cache.clear()
+	var dropped := packed.instantiate() as Node3D
+	world.add_child(dropped)
+	dropped.free()
+	HumanoidMeshProfile.cancel_all()
+	_check(HumanoidMeshProfile._jobs.is_empty() and not HumanoidMeshProfile.background,
+		"Leaving a level drops its unfinished preparation")
+	for character: Node3D in [direct, early, twin]:
+		character.queue_free()
+	await physics_frame
+
+
 func _run() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
@@ -248,6 +287,8 @@ func _run() -> void:
 			_check(recovered_head_pos.y > 1.0, "%s hitboxes returned to upright standing position on recovery" % scene_name)
 
 		character.queue_free()
+
+	await _check_background_surfaces(world)
 
 	# -------------------------------------------------------------
 	# TEST E: Weapon Firing and Coordinated Impact Pipeline

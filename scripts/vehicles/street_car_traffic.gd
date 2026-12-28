@@ -10,6 +10,7 @@ const CORNER_SPEED := 3.2
 @onready var car: StreetCar = $TrafficCar
 
 var _progress := 0.0
+var _passing := StreetCarPassing.new()
 var _obstacle := KinematicCollision3D.new()
 var _driver: Node3D
 var _driver_pose: StreetCarDriverPose
@@ -33,9 +34,14 @@ func _ready() -> void:
 	_progress = start_offset
 
 
-func _physics_process(_delta: float) -> void:
-	_progress = curve.get_closest_offset(to_local(car.global_position))
-	drive_lane(car, self, _progress, CRUISE_SPEED, _obstacle)
+func _physics_process(delta: float) -> void:
+	_progress = _passing.track(car, self, _progress)
+	_passing.update(car, self, _progress, delta)
+	if _passing.backing:
+		_passing.back_up(car)
+		return
+	var room := minf(StreetCrossings.room_to_stop(car, self, _progress), _passing.room)
+	drive_lane(car, self, _progress, minf(CRUISE_SPEED, _passing.pace), _obstacle, room, _passing.shift)
 
 
 func _on_driver_died() -> void:
@@ -49,7 +55,8 @@ func _on_driver_died() -> void:
 
 
 static func drive_lane(
-	vehicle: StreetCar, lane: Path3D, progress: float, pace: float, obstacle: KinematicCollision3D, remaining: float = INF
+	vehicle: StreetCar, lane: Path3D, progress: float, pace: float, obstacle: KinematicCollision3D, remaining: float = INF,
+	shift: float = 0.0
 ) -> void:
 	var speed := maxf(0.0, vehicle.forward_speed())
 	var here := lane_point(lane, progress)
@@ -64,6 +71,8 @@ static func drive_lane(
 	# Longer cruisers follow the centerline more closely in tight turns.
 	var lookahead := 3.45 + speed * 0.32 - 1.18 * bend_weight * long_chassis
 	var target := lane_point(lane, progress + lookahead)
+	if shift > 0.0:
+		target += Vector3.UP.cross((target - lane_point(lane, progress + lookahead - 1.0)).normalized()) * shift
 	var local := vehicle.to_local(target)
 	var turn := atan2(2.0 * vehicle.wheelbase * local.x, Vector2(local.x, local.z).length_squared())
 	var steer := clampf(turn / (StreetCar.MAX_STEERING * 0.86), -1.0, 1.0)

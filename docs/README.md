@@ -26,6 +26,8 @@
 - [Safehouse](SAFEHOUSE.md) — safehouse hub and planning computer
 - [Asset lab](ASSET_LAB.md) — isolated character, animation, and prop comparison
 - [Auirel driving](AUIREL_DRIVING.md) — vehicle entry and district loop controls
+- [City surfaces](CITY_SURFACES.md) — painted road, sidewalk, and facade tiles
+- [Street dressing](STREET_DRESSING.md) — shop fronts, posters, graffiti, and street props
 - [Auirel population](AUIREL_POPULATION.md) — street cast routines and police dispatch
 
 ## Characters & NPCs

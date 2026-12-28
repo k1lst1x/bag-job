@@ -1,5 +1,5 @@
 extends Node3D
-## Short fire and embers over a slower plume and a low burst of surface dust.
+## Short fire, embers and debris over a slower plume and a low burst of surface dust.
 
 const PLUME_SHADER := preload("res://scripts/presentation/frag_plume.gdshader")
 const FIRE_TEXTURE := preload("res://assets/weapons/cartoon_grenades/fx/fire_puff.png")
@@ -7,7 +7,14 @@ const SMOKE_TEXTURE := preload("res://assets/weapons/cartoon_grenades/fx/smoke_p
 const SCORCH_TEXTURE := preload("res://assets/weapons/cartoon_grenades/fx/scorch.png")
 const SPARK_TEXTURE := preload("res://assets/weapons/cartoon_grenades/fx/spark.png")
 
+const SHAKE_TIME := 0.45
+const SHAKE_REACH := 24.0
+const SCORCH_HOLD := 11.0
+
 var vehicle_blast := false
+var _shaken: Camera3D
+var _shake_age := 0.0
+var _shake_size := 0.0
 
 
 func _ready() -> void:
@@ -17,11 +24,13 @@ func _ready() -> void:
 	light.light_energy = 19.0 if vehicle_blast else 12.5
 	light.omni_range = 17.0 if vehicle_blast else 13.0
 	add_child(light)
-	create_tween().tween_property(light, "light_energy", 0.0, 0.19).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(light, "light_energy", 0.0, 0.32).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	var size := 1.45 if vehicle_blast else 1.0
-	_plume(&"Fireball", Vector3.UP * 0.28, 25, 0.42, 2.35 * size, 5.8 * size, 1.0)
-	_plume(&"RisingSmoke", Vector3.UP * 0.38, 40, 2.5, 2.45 * size, 3.3 * size, 0.0)
+	_plume(&"Fireball", Vector3.UP * 0.28, 28, 0.62, 2.35 * size, 5.8 * size, 1.0)
+	_plume(&"RisingSmoke", Vector3.UP * 0.38, 46, 3.4, 2.7 * size, 3.3 * size, 0.0)
 	_embers()
+	_debris(size)
+	_start_shake()
 	var surface := _floor_below()
 	if surface.is_finite():
 		_ground_dust(to_local(surface))
@@ -49,7 +58,7 @@ func _plume(label: StringName, origin: Vector3, count: int, duration: float, siz
 	puff.scale_amount_min = 0.52
 	puff.scale_amount_max = 1.34
 	puff.scale_amount_curve = _curve(Vector3(0.30, 0.91, 1.4))
-	puff.color_ramp = _fade(0.98 if heat > 0.9 else 0.66, 0.045 if heat > 0.9 else 0.13)
+	puff.color_ramp = _fade(0.98 if heat > 0.9 else 0.88, 0.045 if heat > 0.9 else 0.13)
 	puff.mesh = _billboard(size, heat, Color(0.025, 0.022, 0.020), Color(0.15, 0.125, 0.105))
 	_emit(puff)
 
@@ -77,13 +86,13 @@ func _ground_dust(origin: Vector3) -> void:
 	dust.angle_min = -180.0
 	dust.angle_max = 180.0
 	dust.scale_amount_curve = _curve(Vector3(0.36, 0.94, 1.48))
-	dust.color_ramp = _fade(0.58, 0.10)
+	dust.color_ramp = _fade(0.78, 0.10)
 	dust.mesh = _billboard(1.7, 0.0, Color(0.10, 0.078, 0.055), Color(0.32, 0.24, 0.17))
 	_emit(dust)
 
 
 func _embers() -> void:
-	var sparks := _oneshot(&"Embers", 54, 0.76)
+	var sparks := _oneshot(&"Embers", 64, 0.95)
 	sparks.position.y = 0.17
 	sparks.direction = Vector3.UP
 	sparks.spread = 87.0
@@ -94,8 +103,69 @@ func _embers() -> void:
 	sparks.scale_amount_max = 1.35
 	sparks.scale_amount_curve = _curve(Vector3(1.0, 0.48, 0.02))
 	sparks.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ALIGN_Y_TO_VELOCITY, true)
-	sparks.mesh = spark_mesh(Color(1.0, 0.58, 0.22), Vector2(0.038, 0.15))
+	sparks.mesh = spark_mesh(Color(1.0, 0.58, 0.22), Vector2(0.06, 0.11))
 	_emit(sparks)
+
+
+func _debris(size: float) -> void:
+	var chunks := _oneshot(&"Debris", 22, 1.15)
+	chunks.position.y = 0.15
+	chunks.direction = Vector3.UP
+	chunks.spread = 62.0
+	chunks.initial_velocity_min = 3.5
+	chunks.initial_velocity_max = 8.5 * size
+	chunks.gravity = Vector3.DOWN * 14.0
+	chunks.angle_max = 360.0
+	chunks.angular_velocity_min = -540.0
+	chunks.angular_velocity_max = 540.0
+	chunks.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ROTATE_Y, true)
+	chunks.scale_amount_min = 0.5
+	chunks.scale_amount_max = 1.5
+	chunks.scale_amount_curve = _curve(Vector3(1.0, 1.0, 0.0))
+	var chunk := PrismMesh.new()
+	chunk.size = Vector3(0.11, 0.08, 0.09)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.13, 0.12, 0.11)
+	material.roughness = 1.0
+	chunk.material = material
+	chunks.mesh = chunk
+	_emit(chunks)
+
+
+func _start_shake() -> void:
+	set_process(false)
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var near := 1.0 - smoothstep(3.0, SHAKE_REACH, camera.global_position.distance_to(global_position))
+	if near <= 0.0:
+		return
+	_shaken = camera
+	_shake_size = near * (0.085 if vehicle_blast else 0.06)
+	set_process(true)
+
+
+## Offsets the picture only, so aim and camera transforms stay untouched.
+func _process(delta: float) -> void:
+	_shake_age += delta
+	if not is_instance_valid(_shaken) or _shake_age >= SHAKE_TIME:
+		_stop_shake()
+		return
+	var strength := _shake_size * pow(1.0 - _shake_age / SHAKE_TIME, 2.0)
+	_shaken.h_offset = sin(_shake_age * 71.0) * strength
+	_shaken.v_offset = cos(_shake_age * 59.0) * strength
+
+
+func _stop_shake() -> void:
+	if is_instance_valid(_shaken):
+		_shaken.h_offset = 0.0
+		_shaken.v_offset = 0.0
+	_shaken = null
+	set_process(false)
+
+
+func _exit_tree() -> void:
+	_stop_shake()
 
 
 static func spark_mesh(tint: Color, size: Vector2) -> QuadMesh:
@@ -117,11 +187,11 @@ func _scorch(origin: Vector3) -> void:
 	var mark := Decal.new()
 	mark.name = "Scorch"
 	mark.position = origin + Vector3.UP * 0.015
-	mark.size = Vector3(1.95, 0.15, 1.95)
+	mark.size = Vector3(2.7, 0.15, 2.7) * (1.4 if vehicle_blast else 1.0)
 	mark.texture_albedo = SCORCH_TEXTURE
 	mark.modulate.a = 0.85
 	add_child(mark)
-	create_tween().tween_property(mark, "modulate:a", 0.0, 0.9).set_delay(2.2)
+	create_tween().tween_property(mark, "modulate:a", 0.0, 1.8).set_delay(SCORCH_HOLD)
 
 
 func _floor_below() -> Vector3:

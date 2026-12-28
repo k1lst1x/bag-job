@@ -1,5 +1,5 @@
 class_name SCARLModel
-extends HK416Model
+extends BoltRifleModel
 
 const RELOAD_TRAVEL := 0.14
 const RELOAD_HAND_OFFSET := Vector3(-0.044, -0.054, 0.015)
@@ -10,12 +10,8 @@ const MAG_SEATED := 0.67
 const THUMB_WRAP := Quaternion(-0.163450, 0.000002, -0.040205, 0.985732)
 
 @onready var magazine: Node3D = $Model/MagazinePivot
-@onready var bolt: Node3D = $Model/BoltGroup
 @onready var _magazine_home := magazine.position
-@onready var _bolt_home := bolt.position
 
-var _bolt_cycle: Tween
-var _shot_serial := -1
 var _reload_time := -1.0
 var _nominal_magazine := Transform3D.IDENTITY
 
@@ -65,22 +61,4 @@ func get_support_pose() -> Transform3D:
 
 
 func play_shot() -> void:
-	reset_bolt()
-	bolt.position.z += 0.025
-	_bolt_cycle = create_tween()
-	_bolt_cycle.tween_property(bolt, ^"position", _bolt_home, 0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-
-func sample_shot(serial: int, already_visible: bool = true) -> bool:
-	var fired := already_visible and _shot_serial >= 0 and _shot_serial != serial
-	_shot_serial = serial
-	if fired:
-		play_shot()
-	return fired
-
-
-func reset_bolt() -> void:
-	if _bolt_cycle != null:
-		_bolt_cycle.kill()
-		_bolt_cycle = null
-	bolt.position = _bolt_home
+	cycle_bolt(0.025, 0.055)

@@ -170,9 +170,22 @@ func _run() -> void:
 	await _pose(false, 13)
 	_check(_player._pistol == sidearm.weapon and not _weapon.is_visible_in_tree(), "Stow completes the switch")
 	_player.server_select_quick_slot(1)
+	# The switch runs in the player's own frame update, which this test holds.
+	_player.set_process(true)
+	await _pose(false, 40)
+	_player.set_process(false)
 	_check(_player._pistol == _weapon and _weapon.ammo == 19 and _weapon.automatic
 		and _weapon.get_module_mask() == HK416Model.Module.SCOPE_2X,
 		"Primary slot restores the AK-103's retained ammo, fire mode and optic")
+	var revolver := room.get_node(^"Props/WeaponWall/RevolverPickup") as PistolPickup
+	_check(revolver.interact(_player) and _player._pistol == _weapon, "The next pickup also waits for the stow")
+	await _pose(false, 4)
+	_player.server_select_quick_slot(1)
+	_player.set_process(true)
+	await _pose(false, 60)
+	_player.set_process(false)
+	_check(_player._pistol == _weapon and _weapon.can_enter_ads() and _player.selected_weapon_slot == _player.QuickSlot.RIFLE,
+		"Pressing 1 while the rifle lowers for a pickup keeps the rifle")
 	_check(room.restart_round(), "Round restart succeeds")
 	await process_frame
 	await process_frame

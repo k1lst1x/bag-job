@@ -176,7 +176,10 @@ func _check_switch_and_finish(room: NetworkWorld) -> void:
 	var sidearm := room.get_node(^"Props/WeaponWall/PistolPickup") as PistolPickup
 	_check(sidearm.interact(_player, false), "The sidearm uses the normal pickup path")
 	_player.server_select_quick_slot(1)
-	await _frames(40)
+	# The switch runs in the player's own frame update, which this test holds.
+	_player.set_process(true)
+	await _frames(60) # Stow, draw and the drum gun's own ready animation.
+	_player.set_process(false)
 	var menu := MODULE_MENU.instantiate() as WeaponModulesMenu
 	_player.add_child(menu)
 	menu.module_selected.connect(_player._request_weapon_module)
@@ -205,7 +208,9 @@ func _check_switch_and_finish(room: NetworkWorld) -> void:
 	_check(_player._pistol == sidearm.weapon and _weapon.ammo == ammo,
 		"Stow finishes the weapon switch without committing an interrupted reload")
 	_player.server_select_quick_slot(1)
+	_player.set_process(true)
 	await _frames(40)
+	_player.set_process(false)
 	var state := _weapon.capture_travel_state()
 	_check(_player._pistol == _weapon and state.ammo == ammo and state.automatic
 		and state.module_mask == AA12Model.GRAPHITE_FINISH, "Slot 1 preserves AA-12 ammunition, mode and finish")

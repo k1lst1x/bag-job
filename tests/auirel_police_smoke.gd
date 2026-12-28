@@ -112,6 +112,15 @@ func _run() -> void:
 	_check(punched.size() == 2 and player._health < player.maximum_health,
 		"Both bouncers close in and land a punch on the player")
 	player.global_position = Vector3(-29.0, 0.17, 13.0)
+	# Shut one officer in the store: the crew must still get everyone back out.
+	var doors := world.get_node("FrontDoors") as AuirelRearDoors
+	var straggler: AuirelPoliceOfficer = dispatch.units[0].crew[0]
+	straggler.global_position = Vector3(-3.8, 0.17, -10.0)
+	population.process_mode = Node.PROCESS_MODE_DISABLED # Nobody else may open the doors.
+	for frame: int in 120:
+		doors.target_open = false
+		await physics_frame
+	_check(doors.open_fraction < 0.1 and straggler.global_position.z < doors.global_position.z, "The doors close with an officer inside")
 	var back_on_patrol: Dictionary = {}
 	for frame: int in 5000:
 		await physics_frame
@@ -128,8 +137,40 @@ func _run() -> void:
 			if officer.car != unit.car:
 				print("Still on foot: %s at %s, heading to %s" % [officer.name, officer.global_position, officer.destination])
 	_check(back_on_patrol.size() == 2, "Both crews board and return to patrol after the scene clears")
+	await _check_last_stretch(dispatch.units[0])
 	print("Auirel police smoke: %d failures" % _failures)
 	quit(0 if _failures == 0 else 1)
+
+
+## A walking route may end up to a stride away from the car door.
+func _check_last_stretch(unit: AuirelPoliceUnit) -> void:
+	unit.set_physics_process(false)
+	unit.car.set_drive(0.0, 0.0, true)
+	var spot := Vector3.INF
+	var officer := unit.crew[1]
+	for frame: int in 600:
+		await physics_frame
+		if unit.car.is_stopped():
+			spot = officer.exit_spot(unit.car, 1)
+			break
+	_check(spot.is_finite(), "The stopped cruiser has room beside its passenger door")
+	if not spot.is_finite():
+		return
+	await officer.leave_car(unit, spot, 1)
+	officer.global_position = spot - unit.car.global_basis.x * 0.95 + Vector3.UP * 0.04
+	officer._route.clear()
+	officer.destination = spot
+	await _frames(20)
+	var short_of_door := officer.global_position.distance_to(spot) > 0.5
+	_check(short_of_door and officer.finish_walk_to_car(spot), "An officer short of the door walks the last stretch")
+	unit._seat_spots[officer] = spot
+	unit.state = AuirelPoliceUnit.State.BOARDING
+	unit.set_physics_process(true)
+	for frame: int in 400:
+		await physics_frame
+		if officer.seat_index >= 0:
+			break
+	_check(officer.seat_index == 1, "He then takes his seat instead of blocking the lane")
 
 
 func _frames(count: int) -> void:

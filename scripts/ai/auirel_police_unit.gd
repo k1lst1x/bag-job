@@ -6,6 +6,8 @@ enum State { PATROL, DRIVE_TO_CALL, DRIVE_TO_BREAK, EXITING, ON_SCENE, BREAK, BO
 
 const CAR := preload("res://scenes/vehicles/street_car.tscn")
 const Traffic := preload("res://scripts/vehicles/street_car_traffic.gd")
+## How long a crew on a call stands in the road before it goes on by foot.
+const GIVE_UP_AFTER := 10.0
 const DUTIES: Array[StringName] = [
 	&"LookAround", &"Radio", &"WriteTicket", &"Talk", &"WaveOn", &"Stop", &"Point", &"Coffee",
 ]
@@ -27,6 +29,8 @@ var _break_index := 0
 var _incident := Vector3.INF
 var _suspect: CharacterBody3D
 var _seat_spots: Dictionary[AuirelPoliceOfficer, Vector3] = {}
+var _passing := StreetCarPassing.new()
+var _held := 0.0
 var _obstacle := KinematicCollision3D.new()
 
 
@@ -82,6 +86,7 @@ func can_dispatch() -> bool:
 
 
 func _lose_vehicle() -> void:
+	_passing = StreetCarPassing.new()
 	emergency.set_response(false)
 	if state in [State.BREAK, State.BOARDING, State.EXITING]:
 		state = State.ON_FOOT
@@ -148,6 +153,7 @@ func answer_call(point: Vector3, suspect: CharacterBody3D, stop: float) -> void:
 	target_progress = stop
 	state = State.DRIVE_TO_CALL
 	_clock = 0.0
+	_held = 0.0
 	emergency.set_response(true)
 	crew[1].persona.play_duty(&"SitRadio")
 
@@ -165,13 +171,13 @@ func report_update(point: Vector3, suspect: CharacterBody3D) -> void:
 func _physics_process(delta: float) -> void:
 	if car == null:
 		return
-	progress = lane.curve.get_closest_offset(lane.to_local(car.global_position))
+	progress = _passing.track(car, lane, progress)
 	_clock += delta
 	match state:
 		State.PATROL:
 			_patrol(delta)
 		State.DRIVE_TO_CALL, State.DRIVE_TO_BREAK:
-			_approach()
+			_approach(delta)
 		State.EXITING:
 			_exit_step()
 		State.ON_SCENE:
@@ -197,7 +203,8 @@ func _patrol(delta: float) -> void:
 		if not car.player_claimed and car.is_stopped():
 			_deploy_disabled_crew()
 		return
-	Traffic.drive_lane(car, lane, progress, _convoy_pace(7.0), _obstacle)
+	_passing.hurry = false
+	_drive(delta, _convoy_pace(7.0), StreetCrossings.room_to_stop(car, lane, progress))
 	_patrol_time -= delta
 	_radio_timer -= delta
 	if _radio_timer <= 0:
@@ -210,7 +217,16 @@ func _patrol(delta: float) -> void:
 		_clock = 0.0
 
 
-func _approach() -> void:
+## `stop` is where this drive ends; INF when it goes on.
+func _drive(delta: float, pace: float, room: float, stop: float = INF) -> void:
+	_passing.update(car, lane, progress, delta, stop)
+	if _passing.backing:
+		_passing.back_up(car)
+		return
+	Traffic.drive_lane(car, lane, progress, minf(pace, _passing.pace), _obstacle, minf(room, _passing.room), _passing.shift)
+
+
+func _approach(delta: float) -> void:
 	if not is_instance_valid(car.driver) or car.damage.health <= 0.0:
 		if car.is_stopped():
 			_deploy_disabled_crew()
@@ -218,8 +234,13 @@ func _approach() -> void:
 	var length := lane.curve.get_baked_length()
 	var remaining := wrapf(target_progress - progress, -2.5, length - 2.5)
 	var responding := state == State.DRIVE_TO_CALL
-	Traffic.drive_lane(car, lane, progress, _convoy_pace(11.3) if responding else 6.0, _obstacle, remaining)
-	var stopped_early := _clock > 6.0 and car.is_stopped() and remaining < 8.0
+	_passing.hurry = responding
+	_drive(delta, _convoy_pace(11.3) if responding else 6.0, remaining, remaining)
+	_held = _held + delta if responding and car.is_stopped() else 0.0
+	var gave_up := _held > GIVE_UP_AFTER
+	if _passing.active() and not gave_up:
+		return
+	var stopped_early := gave_up or (_clock > 6.0 and car.is_stopped() and remaining < 8.0)
 	if responding and _clock > 6.0 and car.is_stopped() and remaining < 22.0:
 		# Park behind a stopped vehicle if it occupies the approach to our stop.
 		if car.test_move(car.global_transform, car.global_basis.z * 2.2, _obstacle, 0.02):
@@ -240,7 +261,7 @@ func _approach() -> void:
 			_seat_spots[officer] = point
 		else:
 			unavailable_exit = true
-	if _seat_spots.is_empty() or (responding and unavailable_exit):
+	if _seat_spots.is_empty() or (responding and unavailable_exit and not gave_up):
 		target_progress = fposmod(progress + 5.0, length)
 		_clock = 0.0
 		if responding:
@@ -256,6 +277,8 @@ func _approach() -> void:
 func _convoy_pace(preferred: float) -> float:
 	if not is_instance_valid(following_unit) or following_unit.state != state:
 		return preferred
+	if _passing.active():
+		return preferred # Never dawdle on the oncoming side.
 	var follower := following_unit.car
 	if not is_instance_valid(follower) or follower.player_claimed or not follower.powered:
 		return preferred
@@ -349,8 +372,10 @@ func _board_step() -> void:
 			continue
 		if officer.global_position.distance_to(exit) < 0.5:
 			officer.board(car, slot)
+		elif officer.finish_walk_to_car(exit):
+			continue
 		elif not officer.moving() or not officer.destination.is_equal_approx(exit):
-			officer.move_to(exit, &"Walk", 1.5)
+			officer.return_to_car(exit)
 	if not anyone_out and not car.visuals.doors_in_motion_or_open():
 		emergency.set_response(false)
 		state = State.PATROL

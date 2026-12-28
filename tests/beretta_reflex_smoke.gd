@@ -129,7 +129,8 @@ func _run() -> void:
 	if _headless:
 		player.set_process(false)
 	Input.action_press(&"aim")
-	await _ads_frames(player, mount, camera, beretta, 2)
+	# A windowed run spends its first awaited frame before the player updates.
+	await _ads_frames(player, mount, camera, beretta, 1 if _headless else 2)
 	var first_step := hip.distance_to(mount.position)
 	await _ads_frames(player, mount, camera, beretta, 55)
 	_check(first_step > 0.001 and first_step < hip.distance_to(mount.position) * 0.5,

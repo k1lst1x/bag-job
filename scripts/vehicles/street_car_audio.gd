@@ -3,6 +3,7 @@ extends Node3D
 
 const LATCH := preload("res://assets/vehicles/street_car/door_latch.wav")
 const IGNITION := preload("res://assets/vehicles/street_car/ignition.wav")
+const CRASH := preload("res://assets/vehicles/street_car/crash.wav")
 const HORN := preload("res://assets/vehicles/street_car/horn.wav")
 
 @onready var engine: AudioStreamPlayer3D = $Engine
@@ -11,8 +12,18 @@ const HORN := preload("res://assets/vehicles/street_car/horn.wav")
 @onready var ignition: AudioStreamPlayer3D = $Ignition
 @onready var horn: AudioStreamPlayer3D = $Horn
 
+const GEAR_TOPS: Array[float] = [5.5, 10.0, 14.5, 18.5]
+const SHIFT_BACK := 0.8
+
 var running := false
+var _gear := 0
+var _impact: AudioStreamPlayer3D
 var _rpm := 0.0
+
+
+## 0 with the engine off, about 0.15 at idle, 1 at the shift point.
+func revs() -> float:
+	return 0.15 + 0.85 * _rpm if running else 0.0
 
 
 func start_engine(with_ignition: bool) -> void:
@@ -34,6 +45,21 @@ func play_latch() -> void:
 	latch.play()
 
 
+func crash(speed: float) -> void:
+	if _impact == null:
+		_impact = AudioStreamPlayer3D.new()
+		_impact.name = "Impact"
+		_impact.stream = CRASH
+		_impact.bus = &"SFX"
+		_impact.unit_size = 4.0
+		_impact.max_distance = 45.0
+		_impact.position = Vector3(0.0, 0.7, 0.0)
+		add_child(_impact)
+	_impact.volume_db = lerpf(-15.0, -3.0, clampf((speed - 5.0) / 10.0, 0.0, 1.0))
+	_impact.pitch_scale = randf_range(0.9, 1.08)
+	_impact.play()
+
+
 func honk() -> void:
 	if not horn.playing:
 		horn.stream = HORN
@@ -41,7 +67,7 @@ func honk() -> void:
 
 
 func update_motion(speed: float, throttle: float, steer_amount: float, hard_braking: bool, delta: float) -> void:
-	_rpm = lerpf(_rpm, clampf(speed / 14.0 * 0.82 + throttle * 0.28, 0.0, 1.0), 1.0 - exp(-5.0 * delta))
+	_rpm = lerpf(_rpm, _engine_load(speed, throttle), 1.0 - exp(-5.0 * delta))
 	var engine_volume := (-22.0 + _rpm * 8.0) if running else -58.0
 	if engine.playing:
 		engine.pitch_scale = 0.96 + 1.25 * _rpm
@@ -58,3 +84,12 @@ func update_motion(speed: float, throttle: float, steer_amount: float, hard_brak
 		tires.volume_db = move_toward(tires.volume_db, tire_volume, delta * 75.0)
 		if speed < 0.3 and tires.volume_db < -50.0:
 			tires.stop()
+
+
+## Revs climb inside each gear and fall at the upshift.
+func _engine_load(speed: float, throttle: float) -> float:
+	while _gear < GEAR_TOPS.size() - 1 and speed > GEAR_TOPS[_gear]:
+		_gear += 1
+	while _gear > 0 and speed < GEAR_TOPS[_gear - 1] * SHIFT_BACK:
+		_gear -= 1
+	return clampf(speed / GEAR_TOPS[_gear] * 0.72 + throttle * 0.28, 0.0, 1.0)

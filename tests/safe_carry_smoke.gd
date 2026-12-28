@@ -12,7 +12,7 @@ func _run() -> void:
 	var room := (load("res://scenes/levels/test_room.tscn") as PackedScene).instantiate()
 	root.add_child(room)
 	var safe := room.get_node("Safe") as CarryableSafe
-	var player_scene := load("res://scenes/player/player.tscn") as PackedScene
+	var player_scene := load("res://scenes/player/test_player.tscn") as PackedScene
 	var left := player_scene.instantiate() as CharacterBody3D
 	var right := player_scene.instantiate() as CharacterBody3D
 	room.add_child(left)
@@ -28,19 +28,23 @@ func _run() -> void:
 	_check(safe.is_being_carried(), "Safe reports an active carrier state")
 	_check(is_equal_approx(left.walk_speed, 4.0), "Carry does not mutate base player tuning")
 
-	left.velocity = Vector3.RIGHT
-	right.velocity = Vector3.RIGHT
+	# Drive both as the host drives guests; a headless run cannot capture the mouse for local input.
+	for carrier: CharacterBody3D in [left, right]:
+		carrier._is_local_player = false
+		carrier.set_server_input(Vector2.RIGHT, false, false, 0.0, 0.0)
 	var start_x: float = safe.position.x
 	await _frames(30)
 	_check(safe.position.x > start_x, "Safe moves from carrier input")
 	_check(safe.global_basis.is_equal_approx(Basis.IDENTITY), "Safe orientation remains fixed")
 
 	safe.release_carrier(left)
+	# Walk away from the safe: only a released player moves faster than the 1.5 m/s carry limit.
+	left.set_server_input(Vector2.LEFT, false, false, 0.0, 0.0)
 	_check(safe.is_being_carried(), "Remaining carrier can continue alone")
 	_check(safe.get_carrier_count() == 1, "Safe reports the solo carrier state")
-	_check(left.velocity == Vector3.RIGHT, "Release leaves player movement available")
 	var solo_start_x: float = safe.position.x
 	await _frames(30)
+	_check(left.velocity.x < -1.6, "Release leaves player movement available")
 	_check(safe.position.x > solo_start_x, "One carrier moves the safe at fallback speed")
 
 	right.position = Vector3(20, 0.02, -4.0)

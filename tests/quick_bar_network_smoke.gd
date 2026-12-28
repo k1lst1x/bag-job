@@ -196,8 +196,8 @@ func _run() -> void:
 			elif not host and stage == 31 and world.has_node("Props/RevolverSpentCase") and guest.revolver_ammo == 0:
 				var props := world.get_node("Props")
 				if props.find_children("RevolverSpentCase*", "RigidBody3D", false, false).size() != 1 \
-						or not props.find_children("RevolverCartridge*", "RigidBody3D", false, false).is_empty():
-					_finish(false, "Guest ejection should show the single spent case")
+						or props.find_children("RevolverCartridge*", "RigidBody3D", false, false).size() != 5:
+					_finish(false, "Guest ejection should show one spent case and the five unfired rounds")
 					return
 				guest._request_quick_slot(0)
 				stage = 32

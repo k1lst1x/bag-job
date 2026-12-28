@@ -88,7 +88,11 @@ func _check_meshes(scene: Node, world: World3D) -> int:
 			continue
 		var path: String = str(mesh.get_path())
 		# These are intentionally luminous FX or unlit wayfinding, not model bodies.
-		if path.contains("/FloorGrid/") or path.to_lower().contains("flash"):
+		if path.contains("/FloorGrid/") or path.to_lower().contains("flash") \
+				or mesh.get_parent() is AR15MuzzleFlash:
+			continue
+		# Self-lit parts: the slot machine's screen and the dot of the laser sight.
+		if path.ends_with("/SlotMachine/Cabinet/Display") or path.ends_with("/UnderbarrelLaser/Projector/Spot"):
 			continue
 		for surface: int in mesh.mesh.get_surface_count():
 			var material := mesh.get_active_material(surface) as BaseMaterial3D

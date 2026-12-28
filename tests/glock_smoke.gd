@@ -1,5 +1,5 @@
 extends SceneTree
-## Smoke check for the restored Glock 19 sidearm, modules, travel state and body rig.
+## Smoke check for the restored Glock 19 sidearm, modules, travel state and body rig. Run at --fixed-fps 60.
 
 const SUPPRESSOR := HK416Model.Module.SUPPRESSOR
 const FLASHLIGHT := HK416Model.Module.FLASHLIGHT

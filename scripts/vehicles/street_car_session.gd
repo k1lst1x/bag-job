@@ -23,6 +23,7 @@ var _notice_time := 0.0
 
 func _ready() -> void:
 	set_physics_process(false)
+	car.crashed.connect(driving_camera.jolt)
 
 
 func enter(actor: CharacterBody3D) -> bool:
@@ -65,7 +66,7 @@ func enter(actor: CharacterBody3D) -> bool:
 	var authored_car := visual != null and visual.uses_authored_seat_motion()
 	if authored_car:
 		visual.sample_car(&"CarEnter", 0.0)
-	driving_camera.mode = StreetCarCamera.View.CHASE
+	driving_camera.begin_ride()
 	driving_camera.follow(car, 0.0)
 	driving_camera.make_current()
 	_hud.show()

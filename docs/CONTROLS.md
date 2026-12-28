@@ -13,7 +13,7 @@ Input actions defined in `project.godot` (`[input]`):
 | `sprint` | `Shift` | Hold while moving to sprint |
 | `jump` | `Space` | Jump |
 | `crouch` | `C` | Toggle/hold crouch |
-| `reset_position` | `R` | Reset player position |
+| `reset_position` | `R` | Reset player position (Test Room only; elsewhere `R` only reloads) |
 
 ## Interaction & loot
 
@@ -29,7 +29,7 @@ Input actions defined in `project.godot` (`[input]`):
 | `shoot` | `LMB` | Fire weapon (or recapture mouse / throw carried loot) |
 | `aim` | `RMB` | Aim down sights |
 | `reload` | `R` | Reload equipped weapon |
-| `toggle_fire_mode` | `F` | Toggle fire mode on supported weapons |
+| `toggle_fire_mode` | `F` | Toggle fire mode on supported weapons (`Shift+F` when `F` is bound to a smoking gesture) |
 | `taunt` | `F` | Smoking/taunt action when holding smoking props |
 | `weapon_modules` | `T` | Weapon attachment / module menu |
 | `drop_weapon` | `X` | Drop equipped weapon |

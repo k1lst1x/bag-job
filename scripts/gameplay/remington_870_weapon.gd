@@ -199,7 +199,7 @@ func _physics_process(delta: float) -> void:
 		_start_action(Action.STOW)
 	elif _trigger_queued:
 		_trigger_queued = false
-		if _available and is_visible_in_tree():
+		if _available and is_raised():
 			_fire()
 	elif _reload_queued and _available:
 		_reload_queued = false

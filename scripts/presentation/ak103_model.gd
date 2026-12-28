@@ -1,5 +1,5 @@
 class_name AK103Model
-extends HK416Model
+extends BoltRifleModel
 
 const Grip := preload("res://assets/weapons/ak103/body_grip.gd")
 const HAND_ON_MAGAZINE := 0.15
@@ -10,15 +10,11 @@ const RELOAD_END := 0.98
 const MAG_HAND_OFFSET := Vector3(-0.044, -0.062, -0.029)
 
 @onready var magazine: Node3D = $Model/MagazinePivot
-@onready var bolt: Node3D = $Model/BoltGroup
 @onready var body_mount_transform := ($RightHandGrip as Marker3D).transform.orthonormalized().inverse()
 @onready var _magazine_home := magazine.transform
-@onready var _bolt_home := bolt.position
 
 var _reload_time := -1.0
 var _nominal_magazine := Transform3D.IDENTITY
-var _bolt_cycle: Tween
-var _shot_serial := -1
 
 
 func _ready() -> void:
@@ -83,22 +79,4 @@ func get_support_pose() -> Transform3D:
 
 
 func play_shot() -> void:
-	reset_bolt()
-	bolt.position.z += 0.026
-	_bolt_cycle = create_tween()
-	_bolt_cycle.tween_property(bolt, ^"position", _bolt_home, 0.062).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-
-func sample_shot(serial: int, already_visible: bool = true) -> bool:
-	var fired := already_visible and _shot_serial >= 0 and _shot_serial != serial
-	_shot_serial = serial
-	if fired:
-		play_shot()
-	return fired
-
-
-func reset_bolt() -> void:
-	if _bolt_cycle != null:
-		_bolt_cycle.kill()
-		_bolt_cycle = null
-	bolt.position = _bolt_home
+	cycle_bolt(0.026, 0.062)

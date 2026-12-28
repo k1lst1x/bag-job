@@ -2,6 +2,8 @@ class_name AuirelAmbientActor
 extends CharacterBody3D
 ## Offline ambient role: physical locomotion, authored work stops and interrupts.
 
+const SHOP_REACH := 3.5
+
 var profile: Node3D
 var navigation: AuirelCrowdNavigation
 var director: Node3D
@@ -21,6 +23,7 @@ var _moving: bool = false
 var _remaining: float = 0.0
 var _blocked: float = 0.0
 var _retries: int = 0
+var _waiting_at_curb: bool = false
 var _focus: Node3D
 var _face := Vector3.FORWARD
 var _pending_clip: StringName = &"Idle"
@@ -44,10 +47,14 @@ var _seat: Node
 var _pending_seated: bool = false
 var _speech_mouth: Node
 var _incident_index: int = 0
+var _lines_said: int = 0
+var _weapon_warning: float = 0.0
 
 
 func _ready() -> void:
 	role = profile.role
+	if uses_public_routes():
+		add_to_group(StreetCrossings.WALKER_GROUP)
 	collision_layer = 1
 	collision_mask = 13
 	floor_snap_length = 0.32
@@ -215,8 +222,8 @@ func _physics_process(delta: float) -> void:
 		_standing_body.set_deferred("collision_mask", 0)
 		_play(_travel_clip if _moving else current_action)
 	_event_cooldown = maxf(0, _event_cooldown - delta)
-	_speech_time = maxf(0, _speech_time - delta)
-	_speech.visible = _speech_time > 0.0
+	_weapon_warning = maxf(0, _weapon_warning - delta)
+	_tick_speech(delta)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	if _moving:
@@ -320,15 +327,22 @@ func _walk(delta: float) -> void:
 	var next := global_position + direction * 0.5
 	if not can_route_through(next) or (uses_public_routes() and not navigation.is_public(next)):
 		direction = (_path[_path_index] - global_position).normalized()
+	if _wait_at_curb(global_position + direction * 0.7):
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 	var speed := _travel_speed()
 	speed *= clampf(global_position.distance_to(destination) * 2.0, 0.25, 1.0)
+	if not navigation.clear_doorway(self, _path, _path_index):
+		speed = 0.0
 	velocity.x = move_toward(velocity.x, direction.x * speed, delta * 4)
 	velocity.z = move_toward(velocity.z, direction.z * speed, delta * 4)
 	rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), minf(delta * 6, 1.0))
 	var before := global_position
 	move_and_slide()
 	var travelled := Vector2(global_position.x - before.x, global_position.z - before.z).length()
-	_blocked = _blocked + delta if travelled < 0.002 else maxf(0, _blocked - delta * 0.5)
+	_blocked = _blocked + delta if travelled < maxf(0.002, speed * delta * 0.3) else maxf(0, _blocked - delta * 0.5)
 	if _blocked > 1.5:
 		_blocked = 0
 		_retries += 1
@@ -337,6 +351,7 @@ func _walk(delta: float) -> void:
 		for other: AuirelAmbientActor in director.actors.values():
 			if other != self and other.mode != &"dead" and global_position.distance_to(other.persona.global_position) < 3.0:
 				occupied.append(other.persona.global_position)
+		occupied.append_array(_nearby_cars())
 		_path = route_to(destination, occupied)
 		_path_index = 0
 		if _retries > 3 or _path.is_empty():
@@ -347,6 +362,28 @@ func _walk(delta: float) -> void:
 				cancel_social()
 			else:
 				_start_stop(_stop_index + 1)
+
+
+func _wait_at_curb(next: Vector3) -> bool:
+	var wait := uses_public_routes() and mode != &"flee" and StreetCrossings.must_wait(get_tree(), global_position, next)
+	if wait:
+		_play(&"Idle")
+	elif _waiting_at_curb:
+		_play(_travel_clip)
+	_waiting_at_curb = wait
+	return wait
+
+
+## Points covering each close car, so a new route leads around it.
+func _nearby_cars() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for car: StreetCar in get_tree().get_nodes_in_group(StreetCar.VEHICLE_GROUP):
+		if global_position.distance_to(car.global_position) > 5.0:
+			continue
+		for row: int in range(-4, 5):
+			for side: float in [-0.6, 0.6]:
+				points.append(car.to_global(Vector3(side, 0.0, row * 0.6)))
+	return points
 
 
 func _travel_speed() -> float:
@@ -361,7 +398,7 @@ func can_see_through_smoke(target: Node3D) -> bool:
 
 
 func greet_player(player: CharacterBody3D) -> bool:
-	if persona.is_knocked_out() or _event_cooldown > 0 or mode in [&"dead", &"flee", &"meet", &"talk", &"wait_social"] or not can_see_through_smoke(player):
+	if persona.is_knocked_out() or _event_cooldown > 0 or mode in [&"dead", &"flee", &"meet", &"talk", &"wait_social", &"held_up"] or not can_see_through_smoke(player):
 		return false
 	greeted_count += 1
 	_event_cooldown = 20.0
@@ -379,7 +416,7 @@ func greet_player(player: CharacterBody3D) -> bool:
 
 
 func begin_social(other: AuirelAmbientActor, point: Vector3) -> bool:
-	if persona.is_knocked_out() or mode in [&"dead", &"flee", &"greet", &"meet", &"talk", &"wait_social"]:
+	if persona.is_knocked_out() or mode in [&"dead", &"flee", &"greet", &"meet", &"talk", &"wait_social", &"held_up"]:
 		return false
 	partner = other
 	_focus = other
@@ -437,14 +474,15 @@ func react_to_shot(origin: Vector3, noise_scale: float = 1.0) -> void:
 		mode = &"fear"
 		_moving = false
 		_focus = director.player
-		_remaining = 3.2
+		_remaining = 3.2 + randf_range(0.0, 0.5) # Spread the crowd's route searches.
 		if not persona._resolve_animation(&"Shocked").is_empty():
 			_play(&"Shocked")
 		else:
 			_play(&"HandsUp" if global_position.distance_to(origin) < 4.0 else &"Cower")
 		return
 	if role == &"dealer":
-		flee_from(origin)
+		if mode != &"flee":
+			flee_from(origin)
 		return
 	mode = &"alarm"
 	_focus = director.player
@@ -469,6 +507,37 @@ func report_gunfire_on_radio(origin: Vector3) -> void:
 	say("Dispatch, shots reported %s the jewelry store. Send a unit." % ("inside" if indoors else "outside"))
 
 
+func _say_next(table: Dictionary, stranger: Array, seconds: float = 3.5) -> void:
+	var line := AuirelDialogue.line(table, role, stranger, _lines_said)
+	_lines_said += 1
+	if not line.is_empty():
+		say(line, seconds)
+
+
+## A drawn weapon in plain sight, before any shot. Staff freeze while it is out,
+## passers-by get away, and anyone on duty warns the player.
+func notice_weapon(holder: CharacterBody3D) -> void:
+	if mode in [&"dead", &"fear", &"flee", &"hide", &"alarm", &"combat", &"responding", &"returning"] \
+			or role in [&"dealer", &"detective"] or persona.is_knocked_out() or persona.is_flash_blind():
+		return
+	if profile.pedestrian:
+		react_to_shot(holder.global_position)
+		if mode == &"fear":
+			_say_next(AuirelDialogue.GUNPOINT, AuirelDialogue.GUNPOINT_STRANGER, 2.4)
+		return
+	if role in [&"salesman", &"assistant"]:
+		if mode != &"held_up":
+			partner = null
+			mode = &"held_up"
+			_moving = false
+			_play(&"HandsUp" if not persona._resolve_animation(&"HandsUp").is_empty() else &"Idle")
+		_focus = holder
+		_remaining = 3.0
+	if _weapon_warning <= 0.0:
+		_weapon_warning = 7.0
+		_say_next(AuirelDialogue.GUNPOINT, [], 2.8)
+
+
 func notice_incident(origin: Vector3) -> void:
 	if profile.incident_actions.is_empty() or mode != &"routine" or persona.is_knocked_out() or persona.is_flash_blind():
 		return
@@ -483,6 +552,7 @@ func notice_incident(origin: Vector3) -> void:
 	_remaining = 7.0
 	_play(profile.incident_actions[_incident_index])
 	_incident_index = (_incident_index + 1) % profile.incident_actions.size()
+	say(AuirelDialogue.WITNESS[(_incident_index + int(role.hash() % 3)) % AuirelDialogue.WITNESS.size()], 2.4)
 
 
 func interact(actor: CharacterBody3D) -> bool:
@@ -492,9 +562,10 @@ func interact(actor: CharacterBody3D) -> bool:
 		_focus = actor
 		mode = &"offer"
 		_moving = false
-		_remaining = 12.0
+		_play(&"Idle")
+		attend_customer()
 		return true
-	if not multiplayer.is_server() or mode in [&"dead", &"flee", &"hide"] or persona.is_knocked_out() or _event_cooldown > 0 or not can_see_through_smoke(actor):
+	if not multiplayer.is_server() or mode in [&"dead", &"flee", &"hide", &"held_up"] or persona.is_knocked_out() or _event_cooldown > 0 or not can_see_through_smoke(actor):
 		return false
 	if _seat != null and _seat.seated and role != &"boss":
 		return false
@@ -506,25 +577,26 @@ func interact(actor: CharacterBody3D) -> bool:
 	match role:
 		&"salesman":
 			_play(&"ShowRing")
-			say("Take a look at this one.")
 		&"assistant":
 			_play(&"Welcome")
-			say("Hello! Let me know if I can help.")
 		&"boss":
 			_play(&"FingerWag")
-			say("My staff will look after you.")
-		&"bouncer", &"bouncer2":
+		&"bouncer", &"bouncer2", &"officer":
 			_play(&"Idle")
-			say("Welcome. Take your time inside.")
 		&"security":
 			_play(&"IdleRadio")
-			say("Everything in order?")
-		&"officer":
-			_play(&"Idle")
-			say("Good afternoon.")
 		_:
 			_play(profile.greeting)
+	if actor.get("robber_mask_on") == true:
+		_say_next(AuirelDialogue.MASKED, AuirelDialogue.MASKED_STRANGER)
+	else:
+		_say_next(AuirelDialogue.GREETINGS, [])
 	return true
+
+
+## Keeps the vendor facing the buyer for as long as the shop menu is open.
+func attend_customer() -> void:
+	_remaining = maxf(_remaining, 3.0)
 
 
 func shop_name() -> String:
@@ -538,7 +610,17 @@ func shop_offers() -> Array[Dictionary]:
 func can_shop(actor: CharacterBody3D) -> bool:
 	return multiplayer.is_server() and role == &"dealer" and not actor._is_dead \
 		and mode not in [&"dead", &"flee", &"hide"] and not persona.is_knocked_out() \
-		and actor._is_valid_interaction_target(self) and can_see_through_smoke(actor)
+		and not persona.is_flash_blind() and _customer_in_reach(actor) and can_see_through_smoke(actor)
+
+
+## Passers-by and a changed stance do not end a trade; distance and walls do.
+func _customer_in_reach(actor: CharacterBody3D) -> bool:
+	if actor.get_world_3d() != get_world_3d() or actor.global_position.distance_to(global_position) > SHOP_REACH:
+		return false
+	var ignored := navigation.ignored.duplicate()
+	ignored.append(actor.get_rid())
+	var ray := PhysicsRayQueryParameters3D.create(actor.camera.global_position, global_position + Vector3.UP * 1.3, 1, ignored)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func buy_shop_item(actor: CharacterBody3D, item: int) -> String:
@@ -558,6 +640,9 @@ func buy_shop_item(actor: CharacterBody3D, item: int) -> String:
 
 
 func get_prompt() -> String:
+	if role == &"dealer" and mode != &"dead" and not persona.is_knocked_out() \
+			and (mode in [&"flee", &"hide"] or persona.is_flash_blind()):
+		return "Street Dealer unavailable"
 	if mode in [&"dead", &"flee", &"hide"] or persona.is_knocked_out():
 		return ""
 	if _seat != null and _seat.seated and role != &"boss":
@@ -579,6 +664,11 @@ func say(line: String, seconds: float = 3.5) -> void:
 	_speech_time = seconds
 	_speech.show()
 	_speech_mouth.say(line, seconds)
+
+
+func _tick_speech(delta: float) -> void:
+	_speech_time = maxf(0, _speech_time - delta)
+	_speech.visible = _speech_time > 0.0
 
 
 func _stop_speaking() -> void:

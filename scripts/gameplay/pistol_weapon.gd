@@ -148,6 +148,13 @@ func is_active() -> bool:
 	return _active and is_instance_valid(_owner)
 
 
+## The host never draws another player's hands, so visibility cannot gate a guest's shots.
+func is_raised() -> bool:
+	if is_visible_in_tree():
+		return true
+	return is_active() and _owner.get(&"_is_local_player") == false and bool(_owner.call(&"_can_fire_weapon"))
+
+
 func has_animated_stow() -> bool:
 	return false
 
@@ -461,6 +468,8 @@ func _trace_shot(
 		# Mesh-surface tests bypass PhysicsRayQueryParameters3D.exclude.
 		# Apply the shooter exclusion here too, including nested view/body rigs.
 		if shooter.is_ancestor_of(controller) or _damage_target(controller) == shooter:
+			continue
+		if controller.is_clear_of(start, ray_end):
 			continue
 		for area: DamageHitbox in controller._hitboxes:
 			exclusions.append(area.get_rid())

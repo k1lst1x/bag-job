@@ -21,3 +21,6 @@
 assets/models/jewelry/bracelets/*.glb filter=lfs diff=lfs merge=lfs -text
 assets/models/jewelry/bracelets/source/*.blend filter=lfs diff=lfs merge=lfs -text
 assets/models/jewelry/gem_optics/*.hdr filter=lfs diff=lfs merge=lfs -text
+
+# Keep the license text exactly as published.
+assets/third_party/bungee/LICENSE.txt -whitespace

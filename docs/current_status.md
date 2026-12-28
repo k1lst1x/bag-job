@@ -23,7 +23,8 @@ document assumes is present.
 - Test Room and Auirel have a lower-left quick bar. Players can switch between
   weapons. Each keeps its own magazine, and the rifles and Glock keep their fire modes.
   Auirel’s street dealer sells joints and cigars for pocket cash, usable via Q.
-  Slot 3 is reserved for grenades. See [Quick bar](QUICK_BAR.md).
+  Grenades use slot 4. Co-op guests can fire every automatic weapon, change its
+  fire mode and keep using weapons after a round restart. See [Quick bar](QUICK_BAR.md).
 
 - The [revolver](revolver_weapon.md) sits on the Test Room weapon wall and retains
   its six-chamber load when holstered or taken to Auirel. Stocked grenades use slot 4.
@@ -231,17 +232,35 @@ document assumes is present.
   glass-break sound through the SFX bus when they shatter.
 - Auirel is a separate offline walkthrough reached from the startup menu or
   Test Room's settings menu. It includes closed operable doors, breakable
-  storefront panes, front door glass and jewelry cases, one carryable duffel
+  storefront panes, front door glass and jewelry cases, carryable duffels
   worn on the player's back with simulated straps per collected ring tray, individual necklace pickup,
   and movable shop and office furniture. The supplied First Heist track loops
   through the Music bus while visiting Auirel.
+- Auirel's roads, sidewalks, roofs, and facades have painted tiles over the
+  models' flat palette. See [City surfaces](CITY_SURFACES.md).
+- Auirel's streets have eight shop fronts with signs and awnings, plus posters,
+  graffiti, and street props. The shops cannot be entered. See
+  [Street dressing](STREET_DRESSING.md).
 - Auirel has an office worker driving a sedan around the district, plus a
   parked sedan the player can drive. Both avatars have seated steering poses.
   Ten paint colors, four hinged doors, three driving views, lights, and
-  spatial car audio are available. See [Auirel driving](AUIREL_DRIVING.md).
+  spatial car audio are available. The player's car slides on the handbrake,
+  leaves skid marks, and has working gauges. See [Auirel driving](AUIREL_DRIVING.md).
+- The Auirel job has an ending. Once loot is taken, a HUD line and a road marker
+  point to the west exit. Leaving on foot or in the car pays $15 per ring and
+  $90 per necklace into pocket cash once, then shows results with replay and
+  return-to-base choices. Loot left in a car away from the exit is not paid.
+- A jewelry duffel holds 204 rings, so the store's 408 rings fit in the car's two
+  rear-seat bags. Further trays go into the worn bag or a loose bag within reach,
+  and a bag looks slimmer when it is not full.
+- Distant streets around Auirel have looping cars and pedestrians. They are
+  visual only: no collision, damage or interaction. Pedestrians run from gunfire.
+- Auirel staff freeze at gunpoint, pedestrians flee from a visible weapon, and
+  guards warn first. Characters have varied greetings and passing small talk.
 - Six uniformed officers travel in a patrol sedan and SUV. Nearby gunfire
   can prompt a security radio call. Both cruisers approach in formation with
-  lights and sirens, then their crews continue on foot. Empty police cars
+  lights and sirens, then their crews continue on foot. They drive around cars
+  left in their lane; a crew held up by a closed street gets out there. Empty police cars
   can be driven. Cars carry two rear-seat duffels, have breakable glass, and
   take body damage. Vehicle impacts can cause injury and a physical tumble.
 - **Safehouse** (`scenes/levels/safehouse.tscn`, offline) is reachable from
@@ -319,12 +338,10 @@ document assumes is present.
 - Unverified licenses remain noted in `docs/asset_register.md` and
   `assets/audio/glass/README.md` for user-supplied jewelry, `brilliant.glb`,
   money props and `glass_break.mp3`.
-- Known failing/timed-out baseline smoke tests (to fix in dedicated PRs):
-  `greybox_smoke` (2 layout/plinth checks remaining after `TestPlayer` fix),
-  `safe_carry_smoke` (uses legacy `player.tscn` without `DamageHitboxes`),
-  `player_body_actions_smoke` (Beretta 92FS mag grip), `aa12_smoke` /
-  `ak103_smoke` (primary slot travel state), `safehouse_smoke` and
-  `auirel_smoke` (headless load timeouts).
+- Auirel prepares its cast's hit surfaces on worker threads behind the loading
+  screen (`HumanoidMeshProfile.background`). Other scenes build them directly.
+- `safehouse_smoke` and `auirel_smoke` pass in about 70–90 s when run without
+  `--fixed-fps`. With it, their time limits expire while the level is loading.
 - Steam behavior remains unverified on two real accounts/machines. The local
   Catalina fallback runtime cannot certify the Godot 4.7 GDExtension.
 

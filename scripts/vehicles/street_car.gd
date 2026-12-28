@@ -8,10 +8,20 @@ const MAX_STEERING := deg_to_rad(38.0)
 const FORWARD_LIMIT := 14.0
 const REVERSE_LIMIT := 4.5
 const BRAKE_FORCE := 85.0
+const ENGINE_POWER := 1850.0
+# A claimed car drives harder than the cautious office worker and police routes.
+const PLAYER_FORWARD_LIMIT := 18.0
+const PLAYER_ENGINE_POWER := 4300.0
+const PLAYER_FOOT_BRAKE := 42.0
+const PLAYER_HANDBRAKE_FRONT := 14.0
+# Steering narrows with speed so a full turn slides the car instead of tipping it.
+const PLAYER_CORNERING := 8.0
+const PLAYER_SLIDE_CORNERING := 13.0
 const EXIT_CLEARANCE_TIME := 0.45
 const SEAT_NODES: Array[NodePath] = [^"Seat_Driver", ^"Seat_Passenger", ^"Seat_RearL", ^"Seat_RearR"]
 
 signal claimed_by_player
+signal crashed(speed: float)
 
 @export var player_accessible := true
 @export var paint_index := 0
@@ -43,6 +53,8 @@ var _incoming_velocity := Vector3.ZERO
 var _contacts: Dictionary[int, bool] = {}
 var _exiting_actor_id := 0
 var _exit_clearance := 0.0
+var _tire_effects: StreetCarTireEffects
+var _last_speed := 0.0
 
 
 func _ready() -> void:
@@ -85,11 +97,22 @@ func _ready() -> void:
 		mesh.reparent(wheel, false)
 		mesh.transform = Transform3D.IDENTITY
 		_wheels.append(wheel)
+	_tire_effects = StreetCarTireEffects.new()
+	_tire_effects.name = "TireEffects"
+	add_child(_tire_effects)
 	brake = BRAKE_FORCE
 
 
 func forward_speed() -> float:
 	return linear_velocity.dot(global_basis.z)
+
+
+func driven_by_player() -> bool:
+	return player_claimed and powered
+
+
+func top_speed() -> float:
+	return PLAYER_FORWARD_LIMIT if driven_by_player() else FORWARD_LIMIT
 
 
 func is_stopped() -> bool:
@@ -223,6 +246,8 @@ func _crash(speed: float) -> void:
 	if not is_inside_tree():
 		return
 	damage.take_damage(speed * 2.4)
+	audio.crash(speed)
+	crashed.emit(speed)
 	if is_instance_valid(driver) and driver.has_method("apply_weapon_damage"):
 		driver.apply_weapon_damage((speed - 4.0) * 4.0, "crash")
 
@@ -260,22 +285,38 @@ func door_has_clearance(door: String, actor: CollisionObject3D = null) -> bool:
 func _physics_process(delta: float) -> void:
 	_exit_clearance = maxf(0.0, _exit_clearance - delta)
 	var speed := forward_speed()
-	var max_steer := MAX_STEERING * lerpf(1.0, 0.46, clampf(absf(speed) / FORWARD_LIMIT, 0.0, 1.0))
+	var max_steer := MAX_STEERING * lerpf(1.0, 0.46, clampf(absf(speed) / top_speed(), 0.0, 1.0))
+	if driven_by_player():
+		var cornering := PLAYER_SLIDE_CORNERING if _hard_brake else PLAYER_CORNERING
+		max_steer = minf(max_steer, atan(wheelbase * cornering / maxf(speed * speed, 1.0)))
 	steering = move_toward(steering, _steer_request * max_steer, delta * 2.5)
 	var room_to_drive := _has_room_in_bounds()
 	var parked := not powered or _player_transition or visuals.doors_in_motion_or_open()
 	var stop_for_direction := (speed > 0.5 and _target_direction < 0.0) or (speed < -0.5 and _target_direction > 0.0)
-	var speed_limit := FORWARD_LIMIT if _target_direction >= 0.0 else REVERSE_LIMIT
+	var speed_limit := top_speed() if _target_direction >= 0.0 else REVERSE_LIMIT
 	traction_request = absf(_target_direction) if not parked and not _hard_brake and not stop_for_direction and room_to_drive else 0.0
 	reversing = powered and (speed < -0.25 or (traction_request > 0 and _target_direction < 0 and speed < 0.5))
-	engine_force = signf(_target_direction) * traction_request * 1850.0 * clampf((speed_limit - absf(speed)) / 2.4, 0.0, 1.0)
-	brake = BRAKE_FORCE if parked or _hard_brake or stop_for_direction or not room_to_drive else (6.0 if traction_request == 0.0 else 0.0)
+	engine_force = signf(_target_direction) * traction_request * _engine_power(speed) * clampf((speed_limit - absf(speed)) / 2.4, 0.0, 1.0)
+	var full_stop := parked or _hard_brake or not room_to_drive
+	var foot_brake := PLAYER_FOOT_BRAKE if driven_by_player() else BRAKE_FORCE
+	brake = BRAKE_FORCE if full_stop else (foot_brake if stop_for_direction else (6.0 if traction_request == 0.0 else 0.0))
 	braking = powered and brake > 20.0
+	for wheel: VehicleWheel3D in _wheels:
+		wheel.wheel_roll_influence = 0.02 if driven_by_player() else 0.08
 	for index: int in range(2, 4):
 		_wheels[index].wheel_friction_slip = 1.15 if _hard_brake and not parked and player_accessible else 3.0
+	if driven_by_player() and _hard_brake and not parked and room_to_drive:
+		# The handbrake locks the rear axle, so the front tires can still steer.
+		for index: int in 2:
+			_wheels[index].brake = PLAYER_HANDBRAKE_FRONT
 	_fit_tires_to_road()
+	_update_slides(speed, parked)
+	var forward_acceleration := clampf((speed - _last_speed) / delta, -12.0, 12.0)
+	_last_speed = speed
+	visuals.lean(0.0 if is_stopped() else forward_acceleration, angular_velocity.y * speed, delta)
 	visuals.update_motion(steering, braking, reversing, powered, delta)
 	audio.update_motion(absf(speed), traction_request, absf(steering), _hard_brake, delta)
+	visuals.update_gauges(absf(speed) if powered else 0.0, audio.revs(), delta)
 	_rollover_time = _rollover_time + delta if global_basis.y.y < 0.31 else 0.0
 	if global_position.y < -2.5 or (_rollover_time > 2.0 and not damage.destroyed):
 		recover()
@@ -285,6 +326,23 @@ func _physics_process(delta: float) -> void:
 		_idle_time += delta
 		if _idle_time > 1.2 and _wheels.all(func(wheel: VehicleWheel3D) -> bool: return wheel.is_in_contact()):
 			freeze = true
+
+
+func _engine_power(speed: float) -> float:
+	if not driven_by_player():
+		return ENGINE_POWER
+	return PLAYER_ENGINE_POWER * lerpf(1.0, 0.55, clampf(absf(speed) / PLAYER_FORWARD_LIMIT, 0.0, 1.0))
+
+
+func _update_slides(speed: float, parked: bool) -> void:
+	var slips: Array[bool] = []
+	for index: int in _wheels.size():
+		var rear := index >= 2
+		var arm := _wheels[index].global_position - global_position
+		var sideways := absf((linear_velocity + angular_velocity.cross(arm)).dot(_wheels[index].global_basis.x))
+		var locked := rear and _hard_brake and not parked and absf(speed) > 3.0
+		slips.append(player_claimed and (locked or sideways > 2.2))
+	_tire_effects.update(_wheels, slips)
 
 
 func _fit_tires_to_road() -> void:
@@ -321,6 +379,7 @@ func recover() -> void:
 	angular_velocity = Vector3.ZERO
 	_incoming_velocity = Vector3.ZERO
 	_contacts.clear()
+	_last_speed = 0.0
 	global_transform = _home
 	reset_physics_interpolation()
 	_rollover_time = 0.0

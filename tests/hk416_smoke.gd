@@ -572,6 +572,10 @@ func _run() -> void:
 		await _photo("ar15-no-side-slot")
 		ar_menu.close()
 	actor.server_select_quick_slot(1)
+	# The switch runs in the player's own frame update, which this test holds.
+	actor.set_process(true)
+	await _frames(40)
+	actor.set_process(false)
 	_check(actor._pistol == rifle and rifle.kind == PistolWeapon.Kind.HK416, "Slot 1 cycles back to HK416")
 	var scope_loadout := (HK416Model.Module.SCOPE_2X | HK416Model.Module.ANGLED_GRIP
 		| HK416Model.Module.FLASH_HIDER | HK416Model.Module.EXTENDED_MAGAZINE | HK416Model.Module.LASER)

@@ -93,7 +93,12 @@ func open_for(buyer: CharacterBody3D, vendor: Node3D) -> bool:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_buyer.set_interaction_menu_open(true)
 	show()
-	_select(0)
+	var pending: int = vendor.shop_pending_item() if vendor.has_method("shop_pending_item") else -1
+	var row := 0
+	for index: int in _offers.size():
+		if int(_offers[index].id) == pending:
+			row = index
+	_select(row)
 	return true
 
 
@@ -127,6 +132,8 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(_buyer) or not is_instance_valid(_vendor) or not _vendor.can_shop(_buyer):
 		close_shop()
 		return
+	if _vendor.has_method("attend_customer"):
+		_vendor.attend_customer()
 	_refresh()
 
 

@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _game_over_panel.visible and event is InputEventKey and event.pressed and not event.echo:
-		if (event as InputEventKey).keycode == KEY_R:
+		if (event as InputEventKey).physical_keycode == KEY_R:
 			get_viewport().set_input_as_handled()
 			restart_requested.emit()
 
@@ -117,6 +117,7 @@ func _build_ui() -> void:
 	_game_over_panel = CenterContainer.new()
 	_game_over_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_game_over_panel.hide()
+	_game_over_panel.add_to_group(&"cursor_panels")
 	add_child(_game_over_panel)
 
 	var card := PanelContainer.new()

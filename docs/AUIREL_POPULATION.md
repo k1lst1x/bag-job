@@ -77,7 +77,9 @@ antenna stays outside the fabric.
   outdoor routes beside the front doors and can leave them to pursue a shooter.
   The courier's route is limited to public streets on the east side.
   Both path shortcuts and replans preserve these boundaries. Discontinuous
-  curb edges are blocked so routes cross at the authored ramps. Sampling is
+  curb edges are blocked so routes cross at the authored ramps. The public grid
+  makes road outside the two painted crossings costly, so people follow the
+  pavement to a crossing. Keep schedule stops off the road. Sampling is
   spread over physics frames at scene entry.
   This grid is for Auirel's mostly level floors, pavements and curb ramps;
   additional floors or stairs need a separate navigation design.
@@ -88,6 +90,11 @@ antenna stays outside the fabric.
   nearby actors are temporarily reserved in the replanned route. An unreachable
   duty is skipped rather than teleporting through an obstacle. Fleeing keeps
   trying an escape rather than abandoning danger for a customer offer.
+- `street_crossings.gd` holds the crossing areas and the right of way. Traffic
+  and patrol cars stop before a crossing somebody is using; police answering a
+  call do not. People wait at the curb while a moving car is about 2 seconds
+  away, unless they are fleeing. `crosswalk_smoke.gd` checks this for a full
+  circuit.
 - `auirel_population.gd` coordinates shop entry greetings, conversations, officer
   visibility, citizen encounters and escape destinations. The dealer's hideouts
   are behind the store and in the eastern shady alley. Escape scoring strongly
@@ -122,11 +129,12 @@ antenna stays outside the fabric.
   thighs, shins and feet while preserving the imported upper-body, cash and
   face tracks. Imported clips remain intact. Seating blends toward the actual
   chair; standing returns to a clear point beside it before locomotion resumes.
-  The boss's conversation markers are near his office, so a visit does not
-  become a long walk across the showroom. The routine provides 120 seconds of
-  cash counting, 75 seconds of seated smoking, a brief visit, then another
-  120-second seated cash session. Travel, dialogue and small timing variation
-  affect the interval between visits.
+  The boss's conversation markers are at the near end of the showroom. The walk
+  there through the staff corridors still takes about 55 seconds each way, so
+  he sits for about 11 minutes between visits, alternating cash counting and
+  smoking. The first visit starts after 195 seconds. Travel, dialogue and small
+  timing variation affect the interval. If the route gets longer, lengthen the
+  seated stops to match.
 
 Occupied-chair collision exceptions apply to both the physics solver and the
 furniture's custom recovery/sweep queries. Extra query exclusions use weak
@@ -145,6 +153,26 @@ The boss's cigar stops emitting smoke while unconscious or dead.
 Only an `OfflineMultiplayerPeer` creates this population. There is no new client
 authority, multiplayer NPC replication or networked schedule state. Traveling
 away and returning constructs a fresh population with the scene.
+
+## Doors, weapons and small talk
+
+Shut doors in the `auirel_interior_doors` group count as passable. Residents and
+officers open one as they reach it and wait outside the swing. Its open leaves
+are sampled as obstacles afterwards, so a new door must leave a walkable gap when
+open. `auirel_npc_reaction_smoke.gd` checks every route with all doors open.
+
+A drawn weapon is noticed within 8 m with a clear view. Staff raise their hands
+until it is gone, pedestrians flee, and guards give a warning. Lines live in
+`auirel_dialogue.gd`, grouped by role; add new ones there.
+
+## Distant street life
+
+`auirel_street_life.gd` moves cars and pedestrians along closed loops outside the
+playable block with MultiMeshes. They have no collision, so shots pass through.
+Their light meshes come from the existing character and car models. After
+changing a source model, rebuild them with `scripts/tools/bake_street_life.gd`
+(needs a window, not `--headless`). Slow and fast walkers keep to the sides of
+the path so others can pass; the two narrow loops only use walkers of one pace.
 
 ## Police patrols
 

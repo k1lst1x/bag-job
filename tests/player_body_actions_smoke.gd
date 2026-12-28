@@ -59,10 +59,17 @@ func _check_magazine(player: CharacterBody3D, weapon: PistolWeapon) -> void:
 	player.server_reload_weapon()
 	var largest_travel := 0.0
 	var observed_contact := false
+	var grip_gaps: Array[float] = []
+	var measure_grip := _measure_magazine_grip.bind(player._skeleton, body, grip_gaps)
+	player._skeleton.skeleton_updated.connect(measure_grip)
 	for frame: int in 90:
 		await process_frame
 		largest_travel = maxf(largest_travel, seated.distance_to(_magazine_position(body)))
-		observed_contact = observed_contact or body._reload_weight() > 0.95
+		observed_contact = observed_contact or _reload_weight(body) > 0.95
+	player._skeleton.skeleton_updated.disconnect(measure_grip)
+	if body.sidearm != null:
+		_check(grip_gaps.size() >= 10 and grip_gaps.max() < 0.01,
+			label + " keeps the left hand on the magazine while moving it")
 	_check(largest_travel > 0.05 and observed_contact, label + " removes its body magazine and grips it")
 	_check(seated.distance_to(_magazine_position(body)) < 0.005 and body.reload_time < 0.0,
 		label + " reseats its body magazine, then releases the reload pose")
@@ -76,7 +83,25 @@ func _check_magazine(player: CharacterBody3D, weapon: PistolWeapon) -> void:
 func _magazine_position(body: PistolBodyAim) -> Vector3:
 	if body.rifle:
 		return body._rifle_magazine.position
+	if body.sidearm != null:
+		return body.sidearm._reload_magazine.position
 	return body._pistol_rig.get_bone_global_pose(body._magazine_bone).origin
+
+
+func _reload_weight(body: PistolBodyAim) -> float:
+	if body.sidearm != null:
+		return body.sidearm.reload_weight(body.reload_time, body.sidearm_empty_reload)
+	return body._reload_weight()
+
+
+## Samples how far the left wrist is from its hold on the sidearm's visible magazine.
+func _measure_magazine_grip(skeleton: Skeleton3D, body: PistolBodyAim, gaps: Array[float]) -> void:
+	var sidearm := body.sidearm
+	if sidearm == null or _reload_weight(body) < 0.95 or body.reload_time >= sidearm.magazine_stages.z \
+			or not sidearm._reload_magazine.visible:
+		return
+	var wrist := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"LeftHand")).origin
+	gaps.append(wrist.distance_to(sidearm._reload_magazine.global_transform * sidearm._magazine_contact()))
 
 
 func _check_smoke_handoff(player: CharacterBody3D) -> void:

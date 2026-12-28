@@ -5,6 +5,10 @@ signal population_ready
 signal gunfire_reported(origin: Vector3, suspect: CharacterBody3D)
 const ACTOR_SCRIPT := preload("res://scripts/ai/auirel_ambient_actor.gd")
 const DETECTIVE_SCRIPT := preload("res://scripts/ai/auirel_detective.gd")
+const WEAPON_SIGHT := 8.0
+const PASSING_DISTANCE := 3.4
+const EARSHOT := 16.0
+const PASSERS_BY: Array[StringName] = [&"citizen", &"citizen2", &"elderly_man", &"jogger", &"office_worker", &"courier"]
 const PIGEON_FLOCK := preload("res://scripts/presentation/street_pigeon_flock.gd")
 var navigation: AuirelCrowdNavigation
 var actors: Dictionary = {}
@@ -24,6 +28,10 @@ var _customer_clock: float = 12.0
 var _customer_pair: Array[AuirelAmbientActor] = []
 var _customer_wait: float = 0.0
 var _pigeons: Node3D
+var _watch_clock: float = 0.0
+var _passing_clock: float = 6.0
+var _passing_count: int = 0
+var _reply: Array = []
 
 
 func _ready() -> void:
@@ -82,6 +90,11 @@ func _physics_process(delta: float) -> void:
 	_was_inside = inside
 	_update_customers(delta)
 	_update_pigeons()
+	_update_passing_talk(delta)
+	_watch_clock -= delta
+	if _watch_clock <= 0.0:
+		_watch_clock = 0.25
+		_show_weapon()
 	# Hook real shots, not frame-based guesses from recoil or ammo.
 	var current: PistolWeapon = player._pistol
 	if current != _weapon:
@@ -110,17 +123,79 @@ func _physics_process(delta: float) -> void:
 			var first := _pair[0]
 			var second := _pair[1]
 			if first.role == &"boss":
-				first.talk(PackedStringArray(["Beckon", "AdjustTie"]), "Everything in order today?")
-				second.talk(PackedStringArray(["Greet", "PointShowcase"]), "Of course. The collection is ready.")
+				var words: Array = AuirelDialogue.BOSS_CHAT[conversation_count % AuirelDialogue.BOSS_CHAT.size()]
+				first.talk(PackedStringArray(["Beckon", "AdjustTie"]), words[0])
+				_answer(second, PackedStringArray(["Greet", "PointShowcase"]), words[1])
 			else:
-				first.talk(PackedStringArray(["Greet", "ShowRing"]), "The new pieces look good, don't they?")
-				second.talk(PackedStringArray(["Welcome", "Giggle", "ClapDelighted"]), "Yes! I'll get the counter ready.")
+				var words: Array = AuirelDialogue.STAFF_CHAT[conversation_count % AuirelDialogue.STAFF_CHAT.size()]
+				first.talk(PackedStringArray(["Greet", "ShowRing"]), words[0])
+				_answer(second, PackedStringArray(["Welcome", "Giggle", "ClapDelighted"]), words[1])
 			_pair.clear()
 		elif _pair_clock > 28.0 or _pair[0].mode == &"dead" or _pair[1].mode == &"dead" or not _pair[0].mode in [&"meet", &"wait_social"] or not _pair[1].mode in [&"meet", &"wait_social"]:
 			for actor: AuirelAmbientActor in _pair:
 				if actor.mode in [&"meet", &"wait_social"]:
 					actor.cancel_social()
 			_pair.clear()
+
+
+## The reply waits for the opening line instead of talking over it.
+func _answer(actor: AuirelAmbientActor, clips: PackedStringArray, line: String) -> void:
+	actor.talk(clips, "")
+	_reply = [actor, line, 2.4]
+
+
+## Two pedestrians who come close exchange a word without breaking their stride.
+func _update_passing_talk(delta: float) -> void:
+	if not _reply.is_empty():
+		_reply[2] -= delta
+		if _reply[2] <= 0.0:
+			var speaker := _reply[0] as AuirelAmbientActor
+			if speaker.mode in [&"routine", &"talk"]:
+				speaker.say(_reply[1], 3.0)
+			_reply = []
+		return
+	_passing_clock -= delta
+	if _passing_clock > 0.0:
+		return
+	_passing_clock = 1.0
+	for index: int in PASSERS_BY.size():
+		var first := actors[PASSERS_BY[index]] as AuirelAmbientActor
+		if not _may_chat(first):
+			continue
+		for other: int in range(index + 1, PASSERS_BY.size()):
+			var second := actors[PASSERS_BY[other]] as AuirelAmbientActor
+			if _may_chat(second) and first.global_position.distance_to(second.global_position) < PASSING_DISTANCE:
+				var words: Array = AuirelDialogue.PASSING[_passing_count % AuirelDialogue.PASSING.size()]
+				_passing_count += 1
+				first.say(words[0], 2.4)
+				_reply = [second, words[1], 1.8]
+				_passing_clock = 14.0
+				return
+
+
+func _may_chat(actor: AuirelAmbientActor) -> bool:
+	return actor.mode == &"routine" and not actor.persona.is_knocked_out() \
+		and actor.global_position.distance_to(player.global_position) < EARSHOT
+
+
+## Lets everyone with a clear view react to a weapon the player is holding.
+func _show_weapon() -> void:
+	if player._is_dead or not is_instance_valid(player._pistol) or not player._is_pistol_drawn():
+		return
+	var eye := player.global_position + Vector3.UP * 1.3
+	var aim: Vector3 = -player.camera.global_basis.z
+	for actor: AuirelAmbientActor in actors.values():
+		var offset := actor.global_position + Vector3.UP * 1.2 - eye
+		var distance := offset.length()
+		if distance > WEAPON_SIGHT or distance < 0.01:
+			continue
+		# People notice a weapon in front of them, or one pointed straight at them.
+		var facing := actor.global_basis.z.dot(-offset / distance)
+		if facing < 0.1 and aim.dot(offset / distance) < 0.94:
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(eye, actor.global_position + Vector3.UP * 1.3, 1, navigation.ignored)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty() and actor.can_see_through_smoke(player):
+			actor.notice_weapon(player)
 
 
 func start_staff_conversation() -> bool:

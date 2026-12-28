@@ -91,7 +91,7 @@ func _run() -> void:
 	_check(_blocked(player, Vector3(0, 0.02, 8.5), Vector3(0, 0, 3)), "South perimeter is solid")
 	_check(_blocked(player, Vector3(0, 0.02, -4), Vector3(0, 0, -3)), "Safe body is solid")
 	_check(_blocked(player, Vector3(-1.15, 0.02, -4.5), Vector3(0, 0, -3)), "Safe handle is solid")
-	_check(_blocked(player, Vector3(-3.5, 0.02, 0), Vector3(0, 0, -4)), "Display plinth is solid")
+	_check(_blocked(player, Vector3(-8.8, 0.02, -3.5), Vector3(0, 0, -3)), "Display plinth is solid")
 	_check(not _blocked(player, Vector3(-6.5, 0.02, 5.4), Vector3(0, 0, -10.6)),
 		"Wide route stays clear through the showroom")
 	_check(not _blocked(player, Vector3(5, 0.02, 4.6), Vector3(0, 0, -7.8)),

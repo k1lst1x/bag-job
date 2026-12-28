@@ -87,3 +87,15 @@ func reset_for_round(authored_transform: Transform3D) -> void:
 	_preview_index = -1 if patrol_enabled else 0
 	super.reset_for_round(authored_transform)
 	_update_radio()
+
+
+## Lists the authored clips first and keeps extras from later asset versions.
+func order_preview_clips(order: Array[StringName]) -> void:
+	var imported := preview_clips.duplicate()
+	preview_clips.clear()
+	for clip: StringName in order:
+		if imported.has(clip):
+			preview_clips.append(clip)
+	for clip: StringName in imported:
+		if not preview_clips.has(clip):
+			preview_clips.append(clip)

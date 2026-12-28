@@ -159,6 +159,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	var weapon_in_hand := _shared_weapon_in_hand()
 	var hand_stop := false
+	var vertical_grip := false
 	var ak103 := support_grip_model as AK103Model
 	if retarget_fingers and support_grip_model != null:
 		PistolHands.apply_rifle_fingers(skeleton, weapon_kind, true)
@@ -179,7 +180,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			skeleton.set_bone_pose(index, PistolHands.retarget_grip_pose(skeleton, index, finger_pose) if retarget_fingers else finger_pose)
 	if support_grip_model is HK416Model:
 		var modules := (support_grip_model as HK416Model).module_mask
-		var vertical_grip := bool(modules & HK416Model.Module.FOREGRIP)
+		vertical_grip = bool(modules & HK416Model.Module.FOREGRIP)
 		hand_stop = bool(modules & HK416Model.Module.HAND_STOP)
 		for joint: StringName in HK416_POSE.OFFSETS:
 			var use_offset := vertical_grip if joint.begins_with("Left") else use_hk416_grip
@@ -292,7 +293,11 @@ func _process_modification_with_delta(delta: float) -> void:
 				var clavicle := skeleton.get_bone_global_pose(_left_shoulder)
 				clavicle.origin -= shortfall.limit_length(0.10)
 				skeleton.set_bone_global_pose(_left_shoulder, clavicle)
-			_fold_arm(skeleton, _left_hand, target_pose, 1.0, 0.70)
+			var tuck_elbow := 0.70
+			if vertical_grip and use_hk416_grip and not retarget_fingers:
+				# The Blender hold already places this elbow. Fold it only for the magazine.
+				tuck_elbow *= AnimatedWeaponModel.box_reload_weight(reload_time)
+			_fold_arm(skeleton, _left_hand, target_pose, 1.0, tuck_elbow)
 	var tuck := maxf(pullback, sprint_weight)
 	if tuck > 0.0001:
 		var trigger := skeleton.get_bone_global_pose(_right_hand)

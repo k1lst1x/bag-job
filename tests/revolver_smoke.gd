@@ -1,5 +1,5 @@
 extends SceneTree
-## Tests the authored revolver through the real player, room and travel paths.
+## Tests the authored revolver through the real player, room and travel paths. Run at --fixed-fps 60.
 
 const TEST_ROOM := "res://scenes/greybox_test_room.tscn"
 const AUIREL := "res://scenes/levels/auirel.tscn"

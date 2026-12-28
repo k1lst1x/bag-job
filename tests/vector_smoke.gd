@@ -107,7 +107,7 @@ func _run() -> void:
 	var skeleton := player._skeleton as Skeleton3D
 	player.set_process(true)
 	player.locomotion_animation = &"Idle_loop"
-	await _frames(3)
+	await _frames(24) # The pickup raises the gun for 0.28 s.
 	var stance := animation_player.get_animation(&"vector/Idle")
 	_check(animation_player.current_animation == &"vector/Idle"
 		and _matches_pose(skeleton, stance, "RightLowerArm")
@@ -360,6 +360,7 @@ func _target(room: Node, at: Vector3) -> Target:
 	var target := Target.new()
 	var area := DamageHitbox.new()
 	var shape := CollisionShape3D.new()
+	shape.name = "Shape" # DamageHitbox looks its collider up by this name.
 	var box := BoxShape3D.new()
 	box.size = Vector3(0.8, 0.8, 0.12)
 	shape.shape = box

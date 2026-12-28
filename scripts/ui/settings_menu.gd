@@ -52,6 +52,9 @@ const TEST_ROOMS := [
 var _session_button: Button
 var _zombie_button: Button
 var _is_listening_key: bool = false
+## Panels in this group need the pointer back when settings close over them.
+const CURSOR_PANELS := &"cursor_panels"
+
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _zombie_return_scene: String = TEST_ROOMS[0]
 var _return_scene: String = TEST_ROOMS[0]
@@ -427,6 +430,8 @@ func close_settings() -> void:
 	_stop_listening_key()
 	var connection_menu := get_tree().root.find_child("ConnectionMenu", true, false)
 	var in_menu: bool = connection_menu != null and connection_menu.visible
+	for panel: Control in get_tree().get_nodes_in_group(CURSOR_PANELS):
+		in_menu = in_menu or panel.is_visible_in_tree()
 	if not in_menu:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
@@ -591,6 +596,13 @@ func depart_safehouse() -> void:
 	if _loading or scene == null or scene.scene_file_path != SAFEHOUSE or not _can_travel_offline():
 		return
 	_return_scene = SAFEHOUSE
+	_load_offline_level(AUIREL)
+
+
+## Starts the job again with the same gear and wallet, unlike a round restart.
+func replay_auirel() -> void:
+	if _loading or not _can_restart_auirel(get_tree().current_scene):
+		return
 	_load_offline_level(AUIREL)
 
 
