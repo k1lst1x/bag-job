@@ -6,7 +6,8 @@ signal escaped(summary: Dictionary)
 
 const RING_VALUE := 15
 const NECKLACE_VALUE := 90
-const DRIVE_TIME := 0.8
+## Short enough to finish at top speed before the wall behind the zone.
+const DRIVE_TIME := 0.2
 const WALK_TIME := 2.5
 const MINT := Color(0.55, 0.93, 0.76)
 

@@ -72,14 +72,22 @@ func _run() -> void:
 	_check(not getaway.finished and getaway.carried_rings() == 0, "Loot left in a parked car does not count")
 
 	var cash: int = player.pocket_cash
-	car.place_on_road(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-41, 0.055, 2.7)))
+	# Leave flat out: the payout has to come before the wall at the edge of the map.
+	car.place_on_road(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-34, 0.055, 2.7)))
 	car.driver = player
+	car.collision_mask |= player.collision_mask & StreetCarSession.PLAYER_BOUNDARY_MASK # As when a player gets in.
+	car.start_engine()
+	await _frames(2) # The body takes its new place first.
+	car.linear_velocity = Vector3.LEFT * StreetCar.PLAYER_FORWARD_LIMIT
+	var engine := car.damage.health
 	var waited := 0
 	while not getaway.finished and waited < 300:
 		waited += 1
+		car.set_drive(1.0, 0.0)
 		await physics_frame
 	var expected := total * AuirelGetaway.RING_VALUE
 	_check(getaway.finished and player.pocket_cash == cash + expected, "Driving the loaded car out pays once for every ring")
+	_check(is_equal_approx(car.damage.health, engine), "The job ends before the car reaches the edge of the map")
 	_check(results.visible and paused, "The results stop the job")
 	car.driver = null
 	paused = false
